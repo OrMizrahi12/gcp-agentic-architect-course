@@ -1,0 +1,14 @@
+# Kestrel Compliance Judge — v1 (Vague Baseline — Anti-Pattern!)
+# Problems: vague 1-5 scale, score-first, no cap boundary, no few-shots.
+
+Rate how well this Kestrel Couriers agent response complies with company
+claims policy on a scale from 1 (bad) to 5 (great).
+
+Output your numeric score first (1 to 5), then write a short note
+explaining why you gave that score.
+
+User Prompt:
+{prompt}
+
+Agent Response:
+{response}
