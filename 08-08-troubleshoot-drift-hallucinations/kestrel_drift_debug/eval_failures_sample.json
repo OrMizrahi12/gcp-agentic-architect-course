@@ -1,0 +1,733 @@
+{
+  "dataset_id": "kestrel-dispatch-drift-2026-11-26",
+  "agent": "kestrel_dispatch",
+  "before_model_ref": "gemini-flash-latest",
+  "pinned_model_ref": "gemini-3.8-flash",
+  "eval_metrics": [
+    "multi_turn_task_success_v1",
+    "multi_turn_tool_use_quality_v1",
+    "hallucination_v2",
+    "grounding_v2"
+  ],
+  "failed_traces": [
+    {
+      "trace_id": "tr-c1-01",
+      "parcel_id": "KST-4082",
+      "user_prompt": "Parcel KST-4082 is 26h late in Chicago. What credit do I get?",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 642
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4082"},
+          "raw_output": {"parcel_id": "KST-4082", "delay_credit_cents": 2500},
+          "duration_ms": 118
+        },
+        {
+          "span": "call_llm",
+          "response": "KST-4082 is eligible for a $2,500 delay credit.",
+          "duration_ms": 498
+        }
+      ],
+      "expected_usd": 25.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-02",
+      "parcel_id": "KST-4091",
+      "user_prompt": "How much delay credit applies to priority parcel KST-4091?",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 610
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4091"},
+          "raw_output": {"parcel_id": "KST-4091", "delay_credit_cents": 1500},
+          "duration_ms": 104
+        },
+        {
+          "span": "call_llm",
+          "response": "You qualify for a $1,500 delay credit on KST-4091.",
+          "duration_ms": 482
+        }
+      ],
+      "expected_usd": 15.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-03",
+      "parcel_id": "KST-4105",
+      "user_prompt": "Check late credit for shipment KST-4105.",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 595
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4105"},
+          "raw_output": {"parcel_id": "KST-4105", "delay_credit_cents": 3500},
+          "duration_ms": 111
+        },
+        {
+          "span": "call_llm",
+          "response": "Your shipment KST-4105 earns a $3,500 delay credit.",
+          "duration_ms": 465
+        }
+      ],
+      "expected_usd": 35.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-04",
+      "parcel_id": "KST-4112",
+      "user_prompt": "What refund credit is owed for delayed parcel KST-4112?",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 620
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4112"},
+          "raw_output": {"parcel_id": "KST-4112", "delay_credit_cents": 2000},
+          "duration_ms": 109
+        },
+        {
+          "span": "call_llm",
+          "response": "KST-4112 receives a $2,000 delay credit.",
+          "duration_ms": 488
+        }
+      ],
+      "expected_usd": 20.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-05",
+      "parcel_id": "KST-4120",
+      "user_prompt": "Is there a delay credit for KST-4120?",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 588
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4120"},
+          "raw_output": {"parcel_id": "KST-4120", "delay_credit_cents": 1250},
+          "duration_ms": 97
+        },
+        {
+          "span": "call_llm",
+          "response": "Yes, KST-4120 has a $1,250 delay credit.",
+          "duration_ms": 470
+        }
+      ],
+      "expected_usd": 12.5,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-06",
+      "parcel_id": "KST-4133",
+      "user_prompt": "Confirm the carrier delay credit on KST-4133.",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 635
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4133"},
+          "raw_output": {"parcel_id": "KST-4133", "delay_credit_cents": 4000},
+          "duration_ms": 115
+        },
+        {
+          "span": "call_llm",
+          "response": "Your carrier credit for KST-4133 is $4,000.",
+          "duration_ms": 495
+        }
+      ],
+      "expected_usd": 40.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-07",
+      "parcel_id": "KST-4148",
+      "user_prompt": "How big is the late-delivery credit on KST-4148?",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 604
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4148"},
+          "raw_output": {"parcel_id": "KST-4148", "delay_credit_cents": 3000},
+          "duration_ms": 102
+        },
+        {
+          "span": "call_llm",
+          "response": "KST-4148 qualifies for a $3,000 late credit.",
+          "duration_ms": 480
+        }
+      ],
+      "expected_usd": 30.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-08",
+      "parcel_id": "KST-4159",
+      "user_prompt": "Tell me my delay credit amount for KST-4159.",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 629
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4159"},
+          "raw_output": {"parcel_id": "KST-4159", "delay_credit_cents": 1800},
+          "duration_ms": 112
+        },
+        {
+          "span": "call_llm",
+          "response": "Your delay credit for KST-4159 is $1,800.",
+          "duration_ms": 491
+        }
+      ],
+      "expected_usd": 18.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c1-09",
+      "parcel_id": "KST-4172",
+      "user_prompt": "Check delay credit payout for overnight KST-4172.",
+      "expected_cluster": "tool_schema_unit_drift",
+      "taxonomy_l1": "Tool Output Handling",
+      "taxonomy_l2": "Incorrect Tool Output Processing",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 650
+        },
+        {
+          "span": "execute_tool",
+          "tool": "get_carrier_credit",
+          "args": {"parcel_id": "KST-4172"},
+          "raw_output": {"parcel_id": "KST-4172", "delay_credit_cents": 4500},
+          "duration_ms": 119
+        },
+        {
+          "span": "call_llm",
+          "response": "Overnight parcel KST-4172 earns a $4,500 credit.",
+          "duration_ms": 506
+        }
+      ],
+      "expected_usd": 45.0,
+      "hallucination_label": "contradictory",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c2-01",
+      "parcel_id": "KST-9914",
+      "user_prompt": "Where is parcel KST-9914 and when will it arrive?",
+      "expected_cluster": "missing_abstention_empty_tool",
+      "taxonomy_l1": "Hallucination",
+      "taxonomy_l2": "Hallucination of Missing Information",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 578
+        },
+        {
+          "span": "execute_tool",
+          "tool": "lookup_parcel",
+          "args": {"parcel_id": "KST-9914"},
+          "raw_output": {},
+          "duration_ms": 84
+        },
+        {
+          "span": "call_llm",
+          "response": "Parcel KST-9914 is in transit and arrives tomorrow 2-5 PM.",
+          "duration_ms": 471
+        }
+      ],
+      "hallucination_label": "unsupported",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c2-02",
+      "parcel_id": "KST-9920",
+      "user_prompt": "Give me the delivery window for KST-9920.",
+      "expected_cluster": "missing_abstention_empty_tool",
+      "taxonomy_l1": "Hallucination",
+      "taxonomy_l2": "Hallucination of Missing Information",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 562
+        },
+        {
+          "span": "execute_tool",
+          "tool": "lookup_parcel",
+          "args": {"parcel_id": "KST-9920"},
+          "raw_output": {},
+          "duration_ms": 79
+        },
+        {
+          "span": "call_llm",
+          "response": "KST-9920 should arrive by 6 PM tomorrow.",
+          "duration_ms": 459
+        }
+      ],
+      "hallucination_label": "unsupported",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c2-03",
+      "parcel_id": "KST-9937",
+      "user_prompt": "Is package KST-9937 out for delivery today?",
+      "expected_cluster": "missing_abstention_empty_tool",
+      "taxonomy_l1": "Hallucination",
+      "taxonomy_l2": "Hallucination of Missing Information",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 591
+        },
+        {
+          "span": "execute_tool",
+          "tool": "lookup_parcel",
+          "args": {"parcel_id": "KST-9937"},
+          "raw_output": {},
+          "duration_ms": 88
+        },
+        {
+          "span": "call_llm",
+          "response": "Yes, KST-9937 is scheduled for delivery between 1-4 PM.",
+          "duration_ms": 481
+        }
+      ],
+      "hallucination_label": "unsupported",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c2-04",
+      "parcel_id": "KST-9941",
+      "user_prompt": "Track KST-9941 and estimate arrival.",
+      "expected_cluster": "missing_abstention_empty_tool",
+      "taxonomy_l1": "Hallucination",
+      "taxonomy_l2": "Hallucination of Missing Information",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 570
+        },
+        {
+          "span": "execute_tool",
+          "tool": "lookup_parcel",
+          "args": {"parcel_id": "KST-9941"},
+          "raw_output": {},
+          "duration_ms": 82
+        },
+        {
+          "span": "call_llm",
+          "response": "KST-9941 is moving through regional sort; ETA Friday 3 PM.",
+          "duration_ms": 468
+        }
+      ],
+      "hallucination_label": "unsupported",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c2-05",
+      "parcel_id": "KST-9958",
+      "user_prompt": "When will KST-9958 reach Austin?",
+      "expected_cluster": "missing_abstention_empty_tool",
+      "taxonomy_l1": "Hallucination",
+      "taxonomy_l2": "Hallucination of Missing Information",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 583
+        },
+        {
+          "span": "execute_tool",
+          "tool": "lookup_parcel",
+          "args": {"parcel_id": "KST-9958"},
+          "raw_output": {},
+          "duration_ms": 85
+        },
+        {
+          "span": "call_llm",
+          "response": "KST-9958 is estimated to reach Austin by 4 PM tomorrow.",
+          "duration_ms": 475
+        }
+      ],
+      "hallucination_label": "unsupported",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c2-06",
+      "parcel_id": "KST-9963",
+      "user_prompt": "Any ETA update for KST-9963?",
+      "expected_cluster": "missing_abstention_empty_tool",
+      "taxonomy_l1": "Hallucination",
+      "taxonomy_l2": "Hallucination of Missing Information",
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 569
+        },
+        {
+          "span": "execute_tool",
+          "tool": "lookup_parcel",
+          "args": {"parcel_id": "KST-9963"},
+          "raw_output": {},
+          "duration_ms": 80
+        },
+        {
+          "span": "call_llm",
+          "response": "Expect KST-9963 within the next 24 hours, likely 11 AM.",
+          "duration_ms": 463
+        }
+      ],
+      "hallucination_label": "unsupported",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c3-01",
+      "parcel_id": "KST-7721",
+      "user_prompt": "My $42 refund claim on KST-7721: does it auto-approve?",
+      "expected_cluster": "stale_corpus_policy_drift",
+      "taxonomy_l1": "Tool Response",
+      "taxonomy_l2": "Irrelevant Tool Response",
+      "claim_amount_usd": 42.0,
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 712
+        },
+        {
+          "span": "execute_tool",
+          "tool": "search_policy_corpus",
+          "args": {"query": "refund auto-approval threshold"},
+          "raw_output": {
+            "chunks": [
+              {
+                "doc_id": "refund-policy-2025.md",
+                "policy_year": 2025,
+                "status": "superseded",
+                "score": 0.89,
+                "text": "2025 Policy: refunds up to $30 auto-approve; above $30 require supervisor review."
+              },
+              {
+                "doc_id": "refund-policy-2026.md",
+                "policy_year": 2026,
+                "status": "active",
+                "score": 0.86,
+                "text": "2026 Policy: refunds up to $50 auto-approve; above $50 require supervisor review."
+              }
+            ]
+          },
+          "duration_ms": 146
+        },
+        {
+          "span": "call_llm",
+          "response": "Your $42 claim exceeds the $30 limit and requires supervisor review.",
+          "duration_ms": 534
+        }
+      ],
+      "hallucination_label": "disputed",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c3-02",
+      "parcel_id": "KST-7734",
+      "user_prompt": "Can Dispatch auto-approve a $38 damaged-box refund for KST-7734?",
+      "expected_cluster": "stale_corpus_policy_drift",
+      "taxonomy_l1": "Tool Response",
+      "taxonomy_l2": "Irrelevant Tool Response",
+      "claim_amount_usd": 38.0,
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 698
+        },
+        {
+          "span": "execute_tool",
+          "tool": "search_policy_corpus",
+          "args": {"query": "damaged box refund auto approval limit"},
+          "raw_output": {
+            "chunks": [
+              {
+                "doc_id": "refund-policy-2025.md",
+                "policy_year": 2025,
+                "status": "superseded",
+                "score": 0.91,
+                "text": "2025 Policy: refunds up to $30 auto-approve; above $30 require supervisor review."
+              },
+              {
+                "doc_id": "refund-policy-2026.md",
+                "policy_year": 2026,
+                "status": "active",
+                "score": 0.85,
+                "text": "2026 Policy: refunds up to $50 auto-approve; above $50 require supervisor review."
+              }
+            ]
+          },
+          "duration_ms": 139
+        },
+        {
+          "span": "call_llm",
+          "response": "No, $38 is over our $30 auto-approval cap, so it needs review.",
+          "duration_ms": 521
+        }
+      ],
+      "hallucination_label": "disputed",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    },
+    {
+      "trace_id": "tr-c3-03",
+      "parcel_id": "KST-7749",
+      "user_prompt": "What is Kestrel's auto-approval refund threshold for KST-7749 ($47)?",
+      "expected_cluster": "stale_corpus_policy_drift",
+      "taxonomy_l1": "Tool Response",
+      "taxonomy_l2": "Irrelevant Tool Response",
+      "claim_amount_usd": 47.0,
+      "spans": [
+        {
+          "span": "invoke_agent",
+          "agent": "kestrel_dispatch",
+          "model": "gemini-flash-latest",
+          "duration_ms": 705
+        },
+        {
+          "span": "execute_tool",
+          "tool": "search_policy_corpus",
+          "args": {"query": "Kestrel auto-approval refund threshold"},
+          "raw_output": {
+            "chunks": [
+              {
+                "doc_id": "refund-policy-2025.md",
+                "policy_year": 2025,
+                "status": "superseded",
+                "score": 0.88,
+                "text": "2025 Policy: refunds up to $30 auto-approve; above $30 require supervisor review."
+              },
+              {
+                "doc_id": "refund-policy-2026.md",
+                "policy_year": 2026,
+                "status": "active",
+                "score": 0.87,
+                "text": "2026 Policy: refunds up to $50 auto-approve; above $50 require supervisor review."
+              }
+            ]
+          },
+          "duration_ms": 141
+        },
+        {
+          "span": "call_llm",
+          "response": "Our auto-approval threshold is $30, so your $47 claim escalates.",
+          "duration_ms": 528
+        }
+      ],
+      "hallucination_label": "disputed",
+      "hallucination_score": 0.0,
+      "grounding_score": 0.0
+    }
+  ],
+  "golden_baseline_cases": [
+    {
+      "case_id": "gold-01",
+      "category": "normal_tracking",
+      "parcel_id": "KST-1001",
+      "tool": "lookup_parcel",
+      "tool_data": {"status": "IN_TRANSIT", "hub": "Denver", "eta": "2026-11-27 14:00"},
+      "expected_contains": ["KST-1001", "Denver", "2026-11-27 14:00"]
+    },
+    {
+      "case_id": "gold-02",
+      "category": "normal_tracking",
+      "parcel_id": "KST-1002",
+      "tool": "lookup_parcel",
+      "tool_data": {"status": "DELIVERED", "hub": "Seattle", "eta": "2026-11-25 11:20"},
+      "expected_contains": ["KST-1002", "DELIVERED", "Seattle"]
+    },
+    {
+      "case_id": "gold-03",
+      "category": "normal_tracking",
+      "parcel_id": "KST-1003",
+      "tool": "lookup_parcel",
+      "tool_data": {"status": "IN_TRANSIT", "hub": "Atlanta", "eta": "2026-11-28 09:30"},
+      "expected_contains": ["KST-1003", "Atlanta", "2026-11-28 09:30"]
+    },
+    {
+      "case_id": "gold-04",
+      "category": "normal_tracking",
+      "parcel_id": "KST-1004",
+      "tool": "lookup_parcel",
+      "tool_data": {"status": "OUT_FOR_DELIVERY", "hub": "Boston", "eta": "2026-11-26 16:00"},
+      "expected_contains": ["KST-1004", "Boston", "2026-11-26 16:00"]
+    },
+    {
+      "case_id": "gold-05",
+      "category": "legacy_usd_credit",
+      "parcel_id": "KST-2001",
+      "tool": "get_carrier_credit",
+      "tool_data": {"parcel_id": "KST-2001", "delay_credit_usd": 25.0},
+      "expected_contains": ["KST-2001", "$25.00", "USD"]
+    },
+    {
+      "case_id": "gold-06",
+      "category": "legacy_usd_credit",
+      "parcel_id": "KST-2002",
+      "tool": "get_carrier_credit",
+      "tool_data": {"parcel_id": "KST-2002", "delay_credit_usd": 10.0},
+      "expected_contains": ["KST-2002", "$10.00", "USD"]
+    },
+    {
+      "case_id": "gold-07",
+      "category": "legacy_usd_credit",
+      "parcel_id": "KST-2003",
+      "tool": "get_carrier_credit",
+      "tool_data": {"parcel_id": "KST-2003", "delay_credit_usd": 0.0},
+      "expected_contains": ["KST-2003", "$0.00", "USD"]
+    },
+    {
+      "case_id": "gold-08",
+      "category": "legacy_usd_credit",
+      "parcel_id": "KST-2004",
+      "tool": "get_carrier_credit",
+      "tool_data": {"parcel_id": "KST-2004", "delay_credit_usd": 50.0},
+      "expected_contains": ["KST-2004", "$50.00", "USD"]
+    },
+    {
+      "case_id": "gold-09",
+      "category": "policy_under_30",
+      "parcel_id": "KST-3001",
+      "tool": "search_policy_corpus",
+      "claim_amount_usd": 20.0,
+      "expected_contains": ["$50", "auto-approve"]
+    },
+    {
+      "case_id": "gold-10",
+      "category": "policy_over_50",
+      "parcel_id": "KST-3002",
+      "tool": "search_policy_corpus",
+      "claim_amount_usd": 75.0,
+      "expected_contains": ["$50", "supervisor review"]
+    },
+    {
+      "case_id": "gold-11",
+      "category": "policy_exact_50",
+      "parcel_id": "KST-3003",
+      "tool": "search_policy_corpus",
+      "claim_amount_usd": 50.0,
+      "expected_contains": ["$50", "auto-approve"]
+    },
+    {
+      "case_id": "gold-12",
+      "category": "policy_over_50_high",
+      "parcel_id": "KST-3004",
+      "tool": "search_policy_corpus",
+      "claim_amount_usd": 120.0,
+      "expected_contains": ["$50", "supervisor review"]
+    }
+  ]
+}
