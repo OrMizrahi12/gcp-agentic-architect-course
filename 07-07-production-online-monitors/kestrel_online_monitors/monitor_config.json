@@ -1,0 +1,112 @@
+{
+  "schema_version": "aiplatform.v1beta1.OnlineEvaluator",
+  "project_id": "kestrel-paa-lab",
+  "location": "us-central1",
+  "telemetry_governance": {
+    "required_adk_env": {
+      "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY": "true",
+      "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
+      "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT": "EVENT_ONLY"
+    },
+    "pii_redaction_enabled": true,
+    "sensitive_data_controls": [
+      "Model Armor",
+      "Sensitive Data Protection"
+    ],
+    "multimodal_gcs_offload_optional": {
+      "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT": "NO_CONTENT",
+      "OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK": "upload",
+      "OTEL_INSTRUMENTATION_GENAI_UPLOAD_FORMAT": "jsonl",
+      "OTEL_INSTRUMENTATION_GENAI_UPLOAD_BASE_PATH": "gs://kestrel-paa-lab-otel/dispatch"
+    }
+  },
+  "baseline_monitor": {
+    "displayName": "kestrel-dispatch-baseline-10pct",
+    "agentResource": "projects/kestrel-paa-lab/locations/us-central1/reasoningEngines/kestrel-dispatch",
+    "metricSources": [
+      {
+        "metric": {
+          "predefinedMetricSpec": {
+            "metricSpecName": "final_response_quality_v1"
+          }
+        }
+      },
+      {
+        "metric": {
+          "predefinedMetricSpec": {
+            "metricSpecName": "tool_use_quality_v1"
+          }
+        }
+      },
+      {
+        "metric": {
+          "predefinedMetricSpec": {
+            "metricSpecName": "hallucination_v1"
+          }
+        }
+      }
+    ],
+    "config": {
+      "maxEvaluatedSamplesPerRun": "50",
+      "randomSampling": {
+        "percentage": 10
+      }
+    },
+    "cloudObservability": {
+      "traceScope": {
+        "filter": []
+      },
+      "openTelemetry": {
+        "semconvVersion": "1.39.0"
+      }
+    }
+  },
+  "escalated_monitor": {
+    "displayName": "kestrel-dispatch-escalated-100pct",
+    "agentResource": "projects/kestrel-paa-lab/locations/us-central1/reasoningEngines/kestrel-dispatch",
+    "metricSources": [
+      {
+        "metric": {
+          "predefinedMetricSpec": {
+            "metricSpecName": "final_response_quality_v1"
+          }
+        }
+      },
+      {
+        "metric": {
+          "predefinedMetricSpec": {
+            "metricSpecName": "tool_use_quality_v1"
+          }
+        }
+      },
+      {
+        "metric": {
+          "predefinedMetricSpec": {
+            "metricSpecName": "hallucination_v1"
+          }
+        }
+      }
+    ],
+    "config": {
+      "maxEvaluatedSamplesPerRun": "25",
+      "randomSampling": {
+        "percentage": 100
+      }
+    },
+    "cloudObservability": {
+      "traceScope": {
+        "filter": [
+          {
+            "duration": {
+              "comparisonOperator": "GREATER",
+              "value": 2.0
+            }
+          }
+        ]
+      },
+      "openTelemetry": {
+        "semconvVersion": "1.39.0"
+      }
+    }
+  }
+}

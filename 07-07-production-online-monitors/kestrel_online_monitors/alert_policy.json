@@ -1,0 +1,44 @@
+{
+  "displayName": "Kestrel Dispatch - Production Quality Drift",
+  "documentation": {
+    "content": "Rolling 1-hour mean fell below 0.85 for 2 consecutive windows. Inspect OnlineEvaluator traces, run generate_loss_clusters, scrub PII, and promote failing traces into the L7.1 Golden Dataset.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "TOOL_USE_QUALITY rolling 1h mean < 0.85 (2 windows)",
+      "conditionThreshold": {
+        "filter": "metric.type=\"aiplatform.googleapis.com/online_evaluator/scores\" AND metric.labels.evaluation_metric_name=\"tool_use_quality_v1\"",
+        "comparison": "COMPARISON_LT",
+        "thresholdValue": 0.85,
+        "duration": "7200s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "3600s",
+            "perSeriesAligner": "ALIGN_MEAN"
+          }
+        ]
+      }
+    },
+    {
+      "displayName": "FINAL_RESPONSE_QUALITY rolling 1h mean < 0.85 (2 windows)",
+      "conditionThreshold": {
+        "filter": "metric.type=\"aiplatform.googleapis.com/online_evaluator/scores\" AND metric.labels.evaluation_metric_name=\"final_response_quality_v1\"",
+        "comparison": "COMPARISON_LT",
+        "thresholdValue": 0.85,
+        "duration": "7200s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "3600s",
+            "perSeriesAligner": "ALIGN_MEAN"
+          }
+        ]
+      }
+    }
+  ],
+  "notificationChannels": [
+    "projects/kestrel-paa-lab/notificationChannels/kestrel-oncall-ops"
+  ]
+}
