@@ -1,0 +1,32 @@
+# Agents CLI v1.16.0 evaluation config — Kestrel Dispatch PR Smoke Gate
+# Explicit thresholds force exit code 1 on any regression below target.
+metrics_to_run:
+  - kestrel_tool_trajectory
+  - tool_use_quality
+  - final_response_quality
+
+thresholds:
+  kestrel_tool_trajectory: 0.95
+  tool_use_quality: 0.90
+  final_response_quality: 0.85
+
+custom_metrics:
+  # Local deterministic Code Execution Metric ($0 LLM judge calls)
+  - name: kestrel_tool_trajectory
+    custom_function: |
+      def evaluate(instance: dict) -> dict:
+          expected = instance.get("expected_tools") or []
+          actual = instance.get("actual_tools") or []
+          idx = 0
+          for tool in actual:
+              if idx < len(expected) and tool == expected[idx]:
+                  idx += 1
+          passed = idx == len(expected)
+          return {
+              "score": 1.0 if passed else 0.0,
+              "explanation": (
+                  "Expected tool sequence observed."
+                  if passed
+                  else f"Missing expected tool: {expected[idx]}"
+              ),
+          }

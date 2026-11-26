@@ -1,0 +1,128 @@
+# GitHub Actions Continuous Evaluation Gate — Kestrel Couriers (Dispatch)
+# Auth: Keyless Workload Identity Federation (ZERO static JSON SA keys!)
+name: Kestrel Dispatch CI Eval Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "kestrel_dispatch/**"
+      - "evals/**"
+      - "kestrel_pr_gate.py"
+      - "test_ci_eval_lab.py"
+      - ".github/workflows/eval-pr-gate.yml"
+  schedule:
+    # Stage 3: Full nightly sweep (03:00 UTC) + baseline delta comparison
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  pr-eval-gate:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    # Required for GitHub OIDC token minting under Workload Identity Fed.
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AGENT_MODEL: gemini-3.8-flash
+      JUDGE_MODEL: gemini-3.5-flash-lite
+      EVAL_NUM_RUNS: "2"
+
+    steps:
+      # Official prerequisite: actions/checkout must run BEFORE auth.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Matches agents-cli v1.16.0 scaffold (@v3 is also available).
+      # GCP_WIF_PROVIDER format (must use project NUMBER, not ID):
+      # projects/<NUM>/locations/global/workloadIdentityPools/<P>/
+      #   providers/<PROV> (with repo-scoped attribute_condition).
+      - id: gcp-auth
+        name: Authenticate via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_EVAL_SA_EMAIL }}
+          create_credentials_file: true
+
+      - name: Set up Python 3.12 and cached uv
+        uses: astral-sh/setup-uv@v8.0.0
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      # Stage 1: Fast deterministic unit & schema gate (<5s, $0 tokens)
+      - name: Stage 1 — Deterministic unit and schema tests
+        run: |
+          uv run --with "google-adk[eval]==2.15.1" \
+            --with pyyaml --with pytest \
+            pytest -v -m "not live_eval" test_ci_eval_lab.py
+
+      # Stage 2: PR tool-execution gate (fails build exit 1 on regression)
+      - name: Stage 2 — Tool-execution evaluation gate
+        env:
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: global
+        run: |
+          uvx google-agents-cli==1.16.0 eval run \
+            --dataset evals/pr_smoke_dataset.json \
+            --config evals/eval_config.yaml \
+            --output artifacts/grade_results \
+            --fail-under kestrel_tool_trajectory=0.95 \
+            --fail-under tool_use_quality=0.90 \
+            --fail-under final_response_quality=0.85
+
+      # Always preserve JSON/HTML reports so reviewers inspect failures.
+      - name: Upload evaluation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kestrel-pr-eval-reports
+          path: artifacts/grade_results/
+          if-no-files-found: warn
+
+  nightly-sweep:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - id: gcp-auth-nightly
+        name: Authenticate via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_EVAL_SA_EMAIL }}
+          create_credentials_file: true
+
+      - name: Set up Python 3.12 and cached uv
+        uses: astral-sh/setup-uv@v8.0.0
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      # Stage 3: Full 200-case golden + simulated multi-turn sweep
+      - name: Stage 3 — Nightly sweep and baseline compare
+        env:
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: global
+        run: |
+          uvx google-agents-cli==1.16.0 eval run \
+            --dataset evals/nightly_full_dataset.json \
+            --config evals/eval_config.yaml \
+            --output artifacts/nightly_results \
+            --fail-under kestrel_tool_trajectory=0.95 \
+            --fail-under tool_use_quality=0.90
+          uvx google-agents-cli==1.16.0 eval compare \
+            artifacts/main_baseline.json \
+            artifacts/nightly_results/results_latest.json

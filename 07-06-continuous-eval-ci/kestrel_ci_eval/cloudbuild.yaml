@@ -1,0 +1,76 @@
+# Google Cloud Build PR Evaluation Gate — Kestrel Couriers (Dispatch)
+# Least privilege: bind a dedicated eval SA (roles/aiplatform.user,
+# roles/logging.logWriter, roles/storage.objectCreator on reports bucket).
+# Note: on Cloud Build triggers, pass --service-account on the trigger
+# (trigger SA overrides the serviceAccount field below).
+serviceAccount: >-
+  projects/${PROJECT_ID}/serviceAccounts/${_EVAL_SA_EMAIL}
+
+substitutions:
+  _EVAL_SA_EMAIL: kestrel-ci-eval@${PROJECT_ID}.iam.gserviceaccount.com
+  _REPORTS_BUCKET: gs://${PROJECT_ID}-kestrel-eval-reports
+  _AGENT_MODEL: gemini-3.8-flash
+  _JUDGE_MODEL: gemini-3.5-flash-lite
+  _EVAL_NUM_RUNS: "2"
+  _TRAJ_THRESHOLD: "0.95"
+  _TOOL_QUALITY_THRESHOLD: "0.90"
+  _RESPONSE_THRESHOLD: "0.85"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  env:
+    - "UV_PYTHON=3.12"
+    - "CI=true"
+    - "AGENT_MODEL=${_AGENT_MODEL}"
+    - "JUDGE_MODEL=${_JUDGE_MODEL}"
+    - "EVAL_NUM_RUNS=${_EVAL_NUM_RUNS}"
+
+steps:
+  # Stage 1: Fast deterministic unit & schema tests (<5s, $0 tokens)
+  - id: stage1-unit-tests
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        pip install --quiet uv
+        uv run --with pyyaml --with pytest \
+          pytest -v -m "not live_eval" test_ci_eval_lab.py
+
+  # Stage 2: Tool-execution evaluation gate (non-zero exit blocks merge)
+  # Always uploads JSON/HTML reports to GCS before returning gate status.
+  - id: stage2-tool-exec-eval
+    name: gcr.io/cloud-builders/gcloud
+    entrypoint: bash
+    args:
+      - -uo
+      - pipefail
+      - -c
+      - |
+        mkdir -p artifacts/grade_results
+        set +e
+        uvx google-agents-cli==1.16.0 eval run \
+          --dataset evals/pr_smoke_dataset.json \
+          --config evals/eval_config.yaml \
+          --output artifacts/grade_results \
+          --project "${PROJECT_ID}" \
+          --region global \
+          --fail-under "kestrel_tool_trajectory=${_TRAJ_THRESHOLD}" \
+          --fail-under "tool_use_quality=${_TOOL_QUALITY_THRESHOLD}" \
+          --fail-under "final_response_quality=${_RESPONSE_THRESHOLD}"
+        GATE_EXIT=$$?
+        set -e
+        DEST="${_REPORTS_BUCKET}/pr-${_PR_NUMBER:-manual}/${SHORT_SHA}"
+        if ls artifacts/grade_results/* >/dev/null 2>&1; then
+          gcloud storage cp -r artifacts/grade_results/* "$$DEST/"
+        fi
+        exit "$$GATE_EXIT"
+
+artifacts:
+  objects:
+    location: "${_REPORTS_BUCKET}/builds/${BUILD_ID}"
+    paths:
+      - "artifacts/grade_results/*.json"
+      - "artifacts/grade_results/*.html"
