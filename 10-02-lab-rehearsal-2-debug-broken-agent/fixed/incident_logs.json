@@ -1,0 +1,50 @@
+{
+  "incident_id": "INC-2026-1126-CUSTOMS",
+  "service": "kestrel-customs-escalation",
+  "project_id": "kestrel-paa-lab",
+  "triage_conclusion": "IAM_403_NOT_VPC_SC",
+  "events": [
+    {
+      "id": "LOG-01",
+      "severity": "ERROR",
+      "http_status": 403,
+      "grpc_code": "PERMISSION_DENIED",
+      "component": "SecretManagerStartup",
+      "resource": "secrets/kestrel-customs-broker-key",
+      "vpc_sc_unique_id": null,
+      "message": "Permission secretmanager.versions.access denied"
+    },
+    {
+      "id": "LOG-02",
+      "severity": "ERROR",
+      "http_status": 403,
+      "grpc_code": "PERMISSION_DENIED",
+      "component": "VertexAiPredict",
+      "resource": "projects/kestrel-paa-lab/locations/us-central1",
+      "vpc_sc_unique_id": null,
+      "message": "Permission aiplatform.endpoints.predict denied"
+    },
+    {
+      "id": "LOG-03",
+      "severity": "WARNING",
+      "http_status": 403,
+      "grpc_code": "PERMISSION_DENIED",
+      "component": "CloudTraceExporter",
+      "resource": "projects/kestrel-paa-lab/traces",
+      "vpc_sc_unique_id": null,
+      "message": "Permission cloudtrace.traces.patch denied; spans dropped"
+    },
+    {
+      "id": "LOG-04",
+      "severity": "WARNING",
+      "http_status": 200,
+      "grpc_code": "OK",
+      "component": "CustomsLoopRunner",
+      "llm_calls": 12,
+      "elapsed_s": 18.4,
+      "duration_alert_threshold_s": 60,
+      "duration_alert_fired": false,
+      "message": "poll_broker_clearance repeated 12x; max_llm_calls=0"
+    }
+  ]
+}

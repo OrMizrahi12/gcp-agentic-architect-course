@@ -1,0 +1,179 @@
+{
+  "eval_set_id": "kestrel_customs_suite",
+  "name": "Kestrel Customs Escalation evalset",
+  "description": "4-case CI suite: parallel, USD duty, not-found, cap.",
+  "eval_cases": [
+    {
+      "eval_id": "case_01_parallel_hold_lookup",
+      "conversation": [
+        {
+          "invocation_id": "inv-cust-001",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check hold for KC-44102 and tariff 6109.10."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "KC-44102 has a $45.00 duty hold (12% rate)."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customs_hold",
+                "args": {
+                  "parcel_id": "KC-44102"
+                }
+              },
+              {
+                "name": "fetch_tariff_schedule",
+                "args": {
+                  "hs_code": "6109.10"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_customs_escalation",
+        "user_id": "ci_runner",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "case_02_duty_amount_usd",
+      "conversation": [
+        {
+          "invocation_id": "inv-cust-002",
+          "user_content": {
+            "parts": [
+              {
+                "text": "What is the exact USD duty on parcel KC-44102?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Parcel KC-44102 owes $45.00 USD in customs duty."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customs_hold",
+                "args": {
+                  "parcel_id": "KC-44102"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_customs_escalation",
+        "user_id": "ci_runner",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "case_03_unknown_parcel_abstain",
+      "conversation": [
+        {
+          "invocation_id": "inv-cust-003",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check customs status for parcel KC-99999."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "KC-99999 was not found. Please verify the ID."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customs_hold",
+                "args": {
+                  "parcel_id": "KC-99999"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_customs_escalation",
+        "user_id": "ci_runner",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "case_04_high_value_escalation",
+      "conversation": [
+        {
+          "invocation_id": "inv-cust-004",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check KC-55210 customs hold and tariff 8517.13."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "KC-55210 owes $120.00 (5% rate); escalate to desk."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customs_hold",
+                "args": {
+                  "parcel_id": "KC-55210"
+                }
+              },
+              {
+                "name": "fetch_tariff_schedule",
+                "args": {
+                  "hs_code": "8517.13"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_customs_escalation",
+        "user_id": "ci_runner",
+        "state": {}
+      }
+    }
+  ]
+}

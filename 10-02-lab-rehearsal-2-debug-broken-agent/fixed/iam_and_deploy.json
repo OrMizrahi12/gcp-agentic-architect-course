@@ -1,0 +1,45 @@
+{
+  "project_id": "kestrel-paa-lab",
+  "project_number": "100100200300",
+  "region": "us-central1",
+  "agent_id": "4096",
+  "secret_name": "kestrel-customs-broker-key",
+  "identity_type": "AGENT_IDENTITY",
+  "trust_domain": "agents.global.proj-100100200300.system.id.goog",
+  "resource_path": "resources/aiplatform/projects/100100200300",
+  "engine_subpath": "locations/us-central1/reasoningEngines/4096",
+  "member_format": "principal://<effectiveIdentity>",
+  "secret_binding_flow": "two_step_create_grant_patch",
+  "iam_bindings": [
+    {
+      "scope": "secret",
+      "resource": "kestrel-customs-broker-key",
+      "role": "roles/secretmanager.secretAccessor",
+      "member": "principal://<effectiveIdentity>"
+    },
+    {
+      "scope": "project",
+      "resource": "kestrel-paa-lab",
+      "role": "roles/aiplatform.user",
+      "member": "principal://<effectiveIdentity>"
+    },
+    {
+      "scope": "project",
+      "resource": "kestrel-paa-lab",
+      "role": "roles/cloudtrace.agent",
+      "member": "principal://<effectiveIdentity>"
+    },
+    {
+      "scope": "project",
+      "resource": "kestrel-paa-lab",
+      "role": "roles/logging.logWriter",
+      "member": "principal://<effectiveIdentity>"
+    }
+  ],
+  "cloud_run_deploy": {
+    "service_name": "kestrel-customs-escalation",
+    "auth_flag": "--no-allow-unauthenticated",
+    "session_service_uri": "agentengine://4096",
+    "otel_flag": "--otel_to_cloud"
+  }
+}
