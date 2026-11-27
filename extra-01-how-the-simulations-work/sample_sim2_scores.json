@@ -1,0 +1,85 @@
+{
+  "simulation_id": "X.3",
+  "simulation_name": "Extra Exam Simulation 2",
+  "learner_label": "Sample Follow-Up Run (After 4-Day Review)",
+  "mode": "quiz-first",
+  "date": "2026-11-30",
+  "duration_minutes": 109,
+  "total_questions": 60,
+  "parts": {
+    "Part A (Q01-Q15)": {
+      "correct": 13,
+      "total": 15
+    },
+    "Part B (Q16-Q30)": {
+      "correct": 13,
+      "total": 15
+    },
+    "Part C (Q31-Q45)": {
+      "correct": 14,
+      "total": 15
+    },
+    "Part D (Q46-Q60)": {
+      "correct": 13,
+      "total": 15
+    }
+  },
+  "sections": {
+    "1": {
+      "name": "Low-code tools",
+      "modules": "Mod 2",
+      "correct": 7,
+      "total": 8,
+      "missed_lessons": [
+        "L2.9"
+      ],
+      "flagged_correct_lessons": []
+    },
+    "2": {
+      "name": "Coding agents",
+      "modules": "Mod 3",
+      "correct": 9,
+      "total": 10,
+      "missed_lessons": [
+        "L3.6"
+      ],
+      "flagged_correct_lessons": []
+    },
+    "3": {
+      "name": "Custom agents",
+      "modules": "Mod 4-6",
+      "correct": 17,
+      "total": 20,
+      "missed_lessons": [
+        "L4.6",
+        "L5.8",
+        "L6.6"
+      ],
+      "flagged_correct_lessons": [
+        "L5.3"
+      ]
+    },
+    "4": {
+      "name": "Evaluate & deploy",
+      "modules": "Mod 7-8",
+      "correct": 12,
+      "total": 13,
+      "missed_lessons": [
+        "L8.7"
+      ],
+      "flagged_correct_lessons": []
+    },
+    "5": {
+      "name": "Secure & govern",
+      "modules": "Mod 9",
+      "correct": 8,
+      "total": 9,
+      "missed_lessons": [
+        "L9.11"
+      ],
+      "flagged_correct_lessons": [
+        "L9.9"
+      ]
+    }
+  }
+}
