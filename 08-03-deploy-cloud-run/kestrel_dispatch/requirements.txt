@@ -1,0 +1,3 @@
+google-adk[db,gcp]==2.15.1
+asyncpg>=0.30.0
+aiosqlite>=0.21.0
