@@ -1,0 +1,1 @@
+# TODO(R5): Pin google-adk[eval]==2.15.1 and agentplatform[adk]

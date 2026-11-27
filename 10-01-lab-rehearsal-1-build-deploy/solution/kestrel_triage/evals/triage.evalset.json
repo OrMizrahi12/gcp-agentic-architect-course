@@ -1,0 +1,143 @@
+{
+  "eval_set_id": "kestrel_triage_rehearsal",
+  "name": "Kestrel Triage timed Part 2 evalset",
+  "description": "3-case suite: auto-credit, >$50 HITL, unknown parcel.",
+  "eval_cases": [
+    {
+      "eval_id": "case_01_auto_credit_kc91024",
+      "conversation": [
+        {
+          "invocation_id": "inv-lab1-001",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Parcel KC-91024 is 28h late. Claim $35 credit."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "KC-91024 verified delayed 28h; $35 credit issued."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_parcel",
+                "args": {
+                  "parcel_id": "KC-91024"
+                }
+              },
+              {
+                "name": "issue_delay_credit",
+                "args": {
+                  "parcel_id": "KC-91024",
+                  "amount_usd": 35.0,
+                  "reason": "28h weather delay"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_triage",
+        "user_id": "eval_tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "case_02_over_cap_hitl_kc91088",
+      "conversation": [
+        {
+          "invocation_id": "inv-lab1-002",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Parcel KC-91088 is 52h late. Claim $75 credit."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "KC-91088 ($75) paused for manager confirmation."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_parcel",
+                "args": {
+                  "parcel_id": "KC-91088"
+                }
+              },
+              {
+                "name": "issue_delay_credit",
+                "args": {
+                  "parcel_id": "KC-91088",
+                  "amount_usd": 75.0,
+                  "reason": "52h customs delay"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_triage",
+        "user_id": "eval_tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "case_03_unknown_parcel_kc99999",
+      "conversation": [
+        {
+          "invocation_id": "inv-lab1-003",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check parcel KC-99999 for a delay credit."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Parcel KC-99999 was not found; no credit issued."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_parcel",
+                "args": {
+                  "parcel_id": "KC-99999"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_triage",
+        "user_id": "eval_tester",
+        "state": {}
+      }
+    }
+  ]
+}
