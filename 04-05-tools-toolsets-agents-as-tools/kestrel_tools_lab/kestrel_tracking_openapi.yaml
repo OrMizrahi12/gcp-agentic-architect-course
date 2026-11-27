@@ -1,0 +1,97 @@
+openapi: "3.0.3"
+info:
+  title: Kestrel Couriers Tracking & SLA API
+  version: "1.0.0"
+  description: >
+    Internal REST API for parcel tracking, hub SLA status, and admin cleanup.
+    Support agents must scope this spec with tool_filter to read-only routes.
+servers:
+  - url: http://127.0.0.1:8091
+    description: Local Kestrel Tracking API lab server
+paths:
+  /parcels/{tracking_id}:
+    get:
+      operationId: getParcelStatus
+      summary: Fetch live parcel tracking status and delay hours
+      description: >
+        Returns hub code, service tier, status code, delay hours, and base
+        shipping USD for one Kestrel parcel. Read-only operation.
+      parameters:
+        - name: tracking_id
+          in: path
+          required: true
+          description: Kestrel parcel tracking number (format KC-#####).
+          schema:
+            type: string
+            pattern: "^KC-[0-9]{5}$"
+      responses:
+        "200":
+          description: Parcel tracking record
+          content:
+            application/json:
+              schema:
+                type: object
+        "404":
+          description: Parcel tracking ID not found
+          content:
+            application/json:
+              schema:
+                type: object
+    delete:
+      operationId: deleteParcelRecord
+      summary: Permanently delete a parcel record (ADMIN ONLY)
+      description: >
+        Destructive administrative route that erases a parcel record from
+        the tracking store. Never expose this tool to support agents.
+      parameters:
+        - name: tracking_id
+          in: path
+          required: true
+          description: Parcel tracking ID to permanently delete.
+          schema:
+            type: string
+            pattern: "^KC-[0-9]{5}$"
+      responses:
+        "200":
+          description: Parcel deleted
+          content:
+            application/json:
+              schema:
+                type: object
+        "404":
+          description: Parcel not found
+          content:
+            application/json:
+              schema:
+                type: object
+  /hubs/{hub_code}/status:
+    get:
+      operationId: getHubDelay
+      summary: Fetch current weather alert and SLA backlog for a Kestrel hub
+      description: >
+        Returns active weather alerts, average delay hours, and SLA breach
+        status for one Kestrel regional hub. Read-only operation.
+      parameters:
+        - name: hub_code
+          in: path
+          required: true
+          description: Regional hub code (CHI-04, EWR-02, or DAL-01).
+          schema:
+            type: string
+            enum:
+              - CHI-04
+              - EWR-02
+              - DAL-01
+      responses:
+        "200":
+          description: Hub operational delay report
+          content:
+            application/json:
+              schema:
+                type: object
+        "404":
+          description: Hub code not recognized
+          content:
+            application/json:
+              schema:
+                type: object
