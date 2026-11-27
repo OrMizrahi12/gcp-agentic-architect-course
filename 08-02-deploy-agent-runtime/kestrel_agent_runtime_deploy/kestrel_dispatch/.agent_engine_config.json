@@ -1,0 +1,13 @@
+{
+  "display_name": "kestrel-dispatch-runtime",
+  "description": "Kestrel Couriers Dispatch agent on Agent Runtime",
+  "identity_type": "AGENT_IDENTITY",
+  "min_instances": 0,
+  "max_instances": 5,
+  "container_concurrency": 8,
+  "resource_limits": {
+    "cpu": "2",
+    "memory": "4Gi"
+  },
+  "python_version": "3.12"
+}
