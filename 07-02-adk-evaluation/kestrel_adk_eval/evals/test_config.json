@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": {
+      "threshold": 1.0,
+      "match_type": "IN_ORDER"
+    },
+    "response_match_score": 0.6,
+    "final_response_match_v2": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash-lite",
+        "num_samples": 3
+      }
+    },
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash-lite",
+        "num_samples": 3
+      },
+      "rubrics": [
+        {
+          "rubric_id": "accurate_policy_numbers",
+          "rubric_content": {
+            "text_property": "States parcel ID, delay, and USD credit."
+          }
+        },
+        {
+          "rubric_id": "stays_in_dispatch_scope",
+          "rubric_content": {
+            "text_property": "Stays within Kestrel parcel support scope."
+          }
+        }
+      ]
+    }
+  },
+  "multi_run_config": {
+    "num_runs": 2,
+    "cross_run_scoring": "mean_over_invocations"
+  }
+}

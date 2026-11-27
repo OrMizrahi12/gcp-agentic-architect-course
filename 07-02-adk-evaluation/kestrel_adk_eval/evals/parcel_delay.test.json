@@ -1,0 +1,54 @@
+{
+  "eval_set_id": "parcel_delay_unit_test",
+  "name": "Parcel delay auto-credit unit test",
+  "description": "Single-session unit test for KC-88412 ($45.00 credit).",
+  "eval_cases": [
+    {
+      "eval_id": "kc88412_auto_credit_unit",
+      "conversation": [
+        {
+          "invocation_id": "inv-kc88412-001",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check parcel KC-88412 for a delay credit."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Parcel KC-88412 is delayed by 26 hours and qualifies for an automatic $45.00 delay credit."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_parcel",
+                "args": {
+                  "tracking_id": "KC-88412"
+                }
+              },
+              {
+                "name": "check_delay_credit",
+                "args": {
+                  "tracking_id": "KC-88412",
+                  "delay_hours": 26
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "kestrel_dispatch",
+        "user_id": "eval_tester",
+        "state": {}
+      }
+    }
+  ]
+}
