@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "lesson": "L2.2",
+  "verified_date": "2026-11-26",
+  "platform": "Gemini Enterprise - Workflow Builder (Chat Agent)",
+  "audience": "internal_employees",
+  "creation_mode": "Designer mode (Flow builder)",
+  "publish_action": "Create (exiting without Create leaves Draft)",
+  "admin_toggles": [
+    "Enable Agent Gallery",
+    "Enable chat agents"
+  ],
+  "edition_requirements": {
+    "Frontline": "0/day (run shared agents only)",
+    "Standard": "1/user/day pooled per project and location",
+    "Plus": "10/user/day pooled per project and location",
+    "Pay-as-you-go": "Unlimited daily creations"
+  },
+  "root_agent": {
+    "id": "kestrel_refund_desk",
+    "name": "Kestrel Refund Desk",
+    "depth": 0,
+    "model": "Gemini Flash",
+    "model_reason": "Low-latency triage and natural-language routing",
+    "description": "Internal coordinator for Kestrel refund desk staff.",
+    "instructions": [
+      "Assist licensed Kestrel support staff with parcel refund triage.",
+      "Route cap, damage proof, and window checks to policy_checker.",
+      "Route late-delivery credit checks to carrier_sla_advisor.",
+      "Invoke one specialist at a time; never invent policy thresholds.",
+      "Escalate historical claims or ACL records to kestrel-claims-archive."
+    ],
+    "starter_prompts": [
+      "Check refund eligibility for damaged parcel KSL-2041",
+      "Does a 3-day weather delay qualify for carrier SLA credit?",
+      "Summarize auto-refund rules under our $50 policy cap"
+    ],
+    "starter_prompt_ui_note": "UI displays up to 3 random starter prompts",
+    "execution_mode": "sequential",
+    "skills_count": 2,
+    "knowledge_uploads": [
+      {
+        "filename": "kestrel_refund_sop_2026.pdf",
+        "mime_type": "application/pdf",
+        "size_mb": 4.2,
+        "tokens": 42000,
+        "requires_live_sync": false,
+        "requires_source_acls": false
+      }
+    ],
+    "connected_data_stores": [
+      {
+        "name": "kestrel-claims-archive",
+        "source_type": "Enterprise Data Store (GCS + acl_info)",
+        "acl_enabled": true,
+        "attached_via": "Designer mode (Cloud sources require Flow tab)",
+        "escalation_rule": "Use for >100-page libraries, live sync, or ACLs"
+      }
+    ],
+    "sharing": {
+      "individual_users": 45,
+      "admin_group": "refund-desk@example.com",
+      "admin_review_gate": true
+    },
+    "sub_agents": [
+      {
+        "id": "policy_checker",
+        "name": "Policy Checker",
+        "depth": 1,
+        "model": "Gemini Flash",
+        "model_reason": "Fast lookup over the 42K-token uploaded SOP",
+        "description": "Verifies $50 cap, 14-day window, photo proof.",
+        "instructions": [
+          "Ground every ruling in kestrel_refund_sop_2026.pdf.",
+          "Approve <= $50 damaged claims with photo proof inside 14 days.",
+          "Flag > $50 claims for supervisor approval in L2.3 workflow."
+        ],
+        "skills_count": 3,
+        "sub_agents": []
+      },
+      {
+        "id": "carrier_sla_advisor",
+        "name": "Carrier SLA Advisor",
+        "depth": 1,
+        "model": "Gemini Pro",
+        "model_reason": "Multi-clause SLA synthesis across carrier tiers",
+        "description": "Checks carrier delay credits and exclusions.",
+        "instructions": [
+          "Compare scan timestamps against Kestrel carrier SLA tiers.",
+          "Exclude force-majeure weather holds from automatic credits.",
+          "Cite the exact SLA clause from kestrel-claims-archive."
+        ],
+        "skills_count": 4,
+        "sub_agents": []
+      }
+    ]
+  },
+  "stress_scenarios": {
+    "nested_depth_2": {
+      "label": "Nested depth-2 sub-agent under carrier_sla_advisor",
+      "child_under": "carrier_sla_advisor",
+      "nested_sub_agent": {
+        "id": "customs_duty_subagent",
+        "name": "Customs Duty Sub-Agent",
+        "depth": 2,
+        "model": "Gemini Flash",
+        "description": "Invalid depth-2 child for customs tariff math.",
+        "skills_count": 2,
+        "sub_agents": []
+      }
+    },
+    "parallel_fanout": {
+      "label": "Parallel branch fan-out across 2 sub-agents",
+      "parallel_branches": 2
+    },
+    "knowledge_overflow_acl": {
+      "label": "1.2M-token live-synced ACL corpus in Knowledge uploads",
+      "files": [
+        {
+          "filename": "global_claims_2024_2026_part1.pdf",
+          "size_mb": 18.5,
+          "tokens": 620000
+        },
+        {
+          "filename": "hr_and_finance_refund_audits.pdf",
+          "size_mb": 16.0,
+          "tokens": 580000
+        }
+      ],
+      "session_and_history_tokens": 12000,
+      "requires_live_sync": true,
+      "requires_source_acls": true
+    }
+  }
+}
