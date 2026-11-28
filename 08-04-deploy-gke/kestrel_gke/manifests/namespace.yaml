@@ -1,0 +1,10 @@
+# Dedicated namespace for Kestrel Dispatch with Restricted Pod Security.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kestrel-agents
+  labels:
+    app.kubernetes.io/part-of: kestrel-dispatch
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

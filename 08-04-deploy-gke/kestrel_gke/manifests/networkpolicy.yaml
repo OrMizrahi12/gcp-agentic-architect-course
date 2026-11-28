@@ -1,0 +1,56 @@
+# Strict Ingress and Egress boundary enforced by Autopilot Dataplane V2.
+# Allows only labeled callers on 8080, cluster DNS, the node-local GKE
+# metadata server for Workload Identity Federation tokens, and HTTPS 443
+# to Google Cloud APIs while blocking lateral RFC 1918 egress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kestrel-dispatch-boundary
+  namespace: kestrel-agents
+spec:
+  podSelector:
+    matchLabels:
+      app: kestrel-dispatch
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kestrel-agents
+          podSelector:
+            matchLabels:
+              role: dispatch-caller
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-gateway
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    # Cluster DNS on Autopilot (Cloud DNS / NodeLocal DNSCache, port 53).
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # GKE metadata server (WIF on Dataplane V2: 169.254.169.254/252).
+    - to:
+        - ipBlock: {cidr: 169.254.169.254/32}
+      ports: [{protocol: TCP, port: 80}]
+    - to:
+        - ipBlock: {cidr: 169.254.169.252/32}
+      ports: [{protocol: TCP, port: 988}]
+    # HTTPS 443 to Google Cloud APIs (blocks RFC 1918 & link-local).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443

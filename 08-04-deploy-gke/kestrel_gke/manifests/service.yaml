@@ -1,0 +1,19 @@
+# Internal ClusterIP Service (private by default inside the cluster).
+# Expose only behind an internal GKE Gateway / HTTPRoute with IAM or
+# Agent Gateway auth — never an unauthenticated public LoadBalancer.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kestrel-dispatch
+  namespace: kestrel-agents
+  labels:
+    app: kestrel-dispatch
+spec:
+  type: ClusterIP
+  selector:
+    app: kestrel-dispatch
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

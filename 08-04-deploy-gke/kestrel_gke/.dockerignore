@@ -1,0 +1,14 @@
+# Prevent shipping local SQLite files into a read-only container layer
+*.db
+*.sqlite
+*.sqlite3
+sessions.db
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+manifests/
+test_gke_lab.py
+deploy_gke.sh
+cleanup.sh
+gke-decision-card.md

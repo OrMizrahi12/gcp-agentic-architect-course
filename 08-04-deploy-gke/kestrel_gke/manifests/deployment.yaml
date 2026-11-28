@@ -1,0 +1,112 @@
+# Hardened GKE Autopilot Deployment for Kestrel Dispatch (ADK 2.15.1).
+# - Direct Workload Identity Federation via dispatch-agent-ksa
+# - Autopilot-compliant 1:2 CPU:memory ratio (allowed: 1:1 to 1:6.5)
+# - Current GOOGLE_GENAI_USE_ENTERPRISE=TRUE (legacy: ..._USE_VERTEXAI)
+# - Zero static JSON keys; zero Standard-only metadata nodeSelector
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kestrel-dispatch
+  namespace: kestrel-agents
+  labels:
+    app: kestrel-dispatch
+    app.kubernetes.io/name: kestrel-dispatch
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kestrel-dispatch
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: kestrel-dispatch
+    spec:
+      serviceAccountName: dispatch-agent-ksa
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dispatch-agent
+          image: IMAGE_URI_PLACEHOLDER
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: GOOGLE_CLOUD_PROJECT
+              value: PROJECT_ID_PLACEHOLDER
+            - name: GOOGLE_CLOUD_LOCATION
+              value: "global"
+            - name: GOOGLE_GENAI_USE_ENTERPRISE
+              value: "TRUE"
+            - name: SERVE_WEB_INTERFACE
+              value: "false"
+            - name: KESTREL_MODEL
+              value: "gemini-3.8-flash"
+            - name: SESSION_SERVICE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-session-config
+                  key: session_service_uri
+                  optional: true
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+              ephemeral-storage: "1Gi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+              ephemeral-storage: "2Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp-scratch
+              mountPath: /tmp
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]
+      volumes:
+        - name: tmp-scratch
+          emptyDir:
+            sizeLimit: 256Mi
