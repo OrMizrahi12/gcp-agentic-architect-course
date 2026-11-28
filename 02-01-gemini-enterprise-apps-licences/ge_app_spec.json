@@ -1,0 +1,114 @@
+{
+  "schema_version": "2026-11-26",
+  "app_id": "kestrel-employee-hub",
+  "display_name": "Kestrel Employee Hub",
+  "company_name": "Kestrel",
+  "project_id": "kestrel-lab-prod",
+  "location": "us",
+  "location_immutable": true,
+  "cmek_registered_before_create": false,
+  "api_resource_type": "Engine",
+  "app_type": "APP_TYPE_INTRANET",
+  "solution_type": "SOLUTION_TYPE_SEARCH",
+  "industry_vertical": "GENERIC",
+  "edition": "standard",
+  "audience": "internal_employees_only",
+  "customer_facing_alternative": {
+    "product": "CX Agent Studio",
+    "pricing_model": "$0.50 per session (no employee seat required)",
+    "lesson_ref": "L2.4"
+  },
+  "idp": {
+    "provider": "Google Identity",
+    "recommended_for_new_setups": true,
+    "required_for_workspace_sources": true,
+    "m365_ingestion_idp": "Workforce Identity Federation (global pool)",
+    "change_idp_warning": "Switching IdP wipes users' chat history."
+  },
+  "data_stores": [
+    {
+      "id": "kestrel-refund-policies",
+      "kind": "unstructured",
+      "source": "Cloud Storage (PDF, HTML, TXT)",
+      "acl_enabled": true,
+      "notes": "Enterprise RAG index with ACLs; not Knowledge upload."
+    },
+    {
+      "id": "kestrel-parcel-catalog",
+      "kind": "structured",
+      "source": "BigQuery",
+      "acl_enabled": true,
+      "notes": "Structured parcel SOP records with explicit schema."
+    },
+    {
+      "id": "kestrel-jira-issues",
+      "kind": "third_party",
+      "source": "Jira Cloud (console connector; one store per entity)",
+      "sync_mode": "federated_or_ingested",
+      "notes": "Website stores cannot attach to GE search/assistant apps."
+    }
+  ],
+  "assistant": {
+    "default_agent": "Core Assistant",
+    "capabilities": [
+      "Grounded enterprise answers with citations (no priv escalation)",
+      "Blended search across connected data stores",
+      "Uploaded PDF and image analysis",
+      "Reusable Skills (SKILL.md) and Looker Analytics",
+      "Observability: Metrics default ON (42d free), OTel Traces (30d)"
+    ],
+    "model_armor": {
+      "enabled": true,
+      "template_location": "us",
+      "failure_mode": "FAIL_CLOSED",
+      "extra_cost": "$0 (included across Gemini Enterprise editions)",
+      "screens_uploaded_pdfs_and_images": true,
+      "masks_pii": false,
+      "screens_custom_adk_a2a_dialogflow": false
+    }
+  },
+  "actions": {
+    "search_for_data": {
+      "scope": "per_action_granular_toggle",
+      "mutative": false,
+      "human_review_required": false
+    },
+    "add_or_update_data": {
+      "scope": "connector_level_all_or_nothing",
+      "mutative": true,
+      "human_review_required": true,
+      "dependency_rule": "Needs search actions enabled or ENTITY_NOT_FOUND."
+    }
+  },
+  "agent_types": {
+    "google_made": [
+      "Core Assistant",
+      "Deep Research",
+      "Data Insights (GA with allowlist)",
+      "Gemini Notebook for business",
+      "Co-Scientist (Preview, restricted access)"
+    ],
+    "retired_google_made_note": "Idea Generation removed 2026-07-14.",
+    "workflow_builder": {
+      "former_name": "Agent Designer",
+      "stage": "GA (2026-09-03)",
+      "admin_toggle": "Enable Workflow Builder",
+      "kinds": [
+        "Chat agents (L2.2)",
+        "Workflows with triggers, conditions, loops, HITL (L2.3)"
+      ]
+    },
+    "custom_organization": [
+      "ADK agents on Agent Runtime",
+      "A2A agents (including Agent Registry imports with SPIFFE ID)",
+      "Dialogflow agents",
+      "Google Cloud Marketplace partner agents"
+    ],
+    "lifecycle_states": [
+      "Private",
+      "Suspended",
+      "Enabled",
+      "Disabled"
+    ]
+  }
+}

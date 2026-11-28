@@ -1,0 +1,168 @@
+{
+  "schema_version": "2026-11-26",
+  "verified_date": "2026-11-26",
+  "pricing_transparency_note": {
+    "seat_list_prices": "Shown live in Cloud Console Plans & billing.",
+    "payg_seat_fee": "$0 (pay only for usage)",
+    "storage_overage_or_payg": "$5 per GiB per month",
+    "trial_offer": "30-day no-cost Plus trial without sales assistance",
+    "trial_limits": [
+      "Not eligible for pay-as-you-go usage above quota",
+      "Self-serve billing trials exclude AI developer tools quota",
+      "Invoiced billing trials include limited AI dev tools quota"
+    ]
+  },
+  "editions": [
+    {
+      "id": "business",
+      "name": "Business",
+      "seats": "1-500 users",
+      "storage_gib_per_user": 25,
+      "console_access": false,
+      "custom_full_code_agents": false,
+      "create_agents_per_day": "No-code web SaaS",
+      "ai_dev_credit_usd_mo": 0
+    },
+    {
+      "id": "standard",
+      "name": "Standard",
+      "seats": "1+ users",
+      "storage_gib_per_user": 30,
+      "console_access": true,
+      "custom_full_code_agents": true,
+      "create_agents_per_day": 1,
+      "assistant_queries_per_day": 160,
+      "deep_research_per_day": 3,
+      "ai_dev_credit_usd_mo": 10
+    },
+    {
+      "id": "plus",
+      "name": "Plus",
+      "seats": "1+ users",
+      "storage_gib_per_user": 75,
+      "console_access": true,
+      "custom_full_code_agents": true,
+      "create_agents_per_day": 10,
+      "assistant_queries_per_day": 200,
+      "deep_research_per_day": 10,
+      "ai_dev_credit_usd_mo": 15
+    },
+    {
+      "id": "payg",
+      "name": "Pay-as-you-go",
+      "seats": "1 min seat",
+      "storage_gib_per_user": "Metered ($5/GiB/mo)",
+      "console_access": true,
+      "custom_full_code_agents": true,
+      "create_agents_per_day": "Unlimited (metered)",
+      "billing_constraint": "Same billing account projects only"
+    },
+    {
+      "id": "frontline",
+      "name": "Frontline",
+      "seats": "150+ Std/Plus req",
+      "storage_gib_per_user": 2,
+      "console_access": true,
+      "custom_full_code_agents": "Admin-provisioned only",
+      "create_agents_per_day": 0,
+      "made_by_google_agents": false,
+      "ai_dev_credit_usd_mo": 0
+    }
+  ],
+  "lifecycle": {
+    "step_1_procure": {
+      "scope": "Cloud Billing account",
+      "subscription_id": "sub-kestrel-std-monthly",
+      "edition": "standard",
+      "term": "monthly",
+      "auto_renew": false,
+      "total_seats": 3,
+      "rules": [
+        "One active subscription per edition per Cloud Billing account",
+        "Subscriptions cannot transfer to a different billing account",
+        "Seat count cannot be reduced mid-term (only at renewal)"
+      ],
+      "required_iam_roles": [
+        "roles/billing.admin (or consumerprocurement.orderAdmin + viewer)",
+        "roles/serviceusage.serviceUsageConsumer (project)",
+        "roles/discoveryengine.agentspaceAdmin (project)"
+      ]
+    },
+    "step_2_distribute": {
+      "scope": "Per Google Cloud project AND per location (global/us/eu)",
+      "reclaim_limit": "Once per calendar day (unassigned seats only)",
+      "allocations": [
+        {
+          "license_config_id": "lc-kestrel-prod-us",
+          "project_id": "kestrel-lab-prod",
+          "location": "us",
+          "edition": "standard",
+          "seats_distributed": 2
+        },
+        {
+          "license_config_id": "lc-kestrel-prod-global",
+          "project_id": "kestrel-lab-prod",
+          "location": "global",
+          "edition": "standard",
+          "seats_distributed": 1
+        }
+      ]
+    },
+    "step_3_assign": {
+      "modes": [
+        "manual (email in Manage users or batchUpdateUserLicenses)",
+        "automatic (on first sign-in)"
+      ],
+      "iam_prerequisite": "roles/discoveryengine.agentspaceUser",
+      "restricted_role": "roles/discoveryengine.agentspaceRestrictedUser",
+      "assignments": [
+        {
+          "user_principal": "maya@kestrel.example",
+          "project_id": "kestrel-lab-prod",
+          "location": "us",
+          "edition": "standard",
+          "state": "ASSIGNED",
+          "iam_roles": [
+            "roles/discoveryengine.agentspaceUser"
+          ]
+        },
+        {
+          "user_principal": "liam@kestrel.example",
+          "project_id": "kestrel-lab-prod",
+          "location": "global",
+          "edition": "standard",
+          "state": "ASSIGNED",
+          "iam_roles": [
+            "roles/discoveryengine.agentspaceUser"
+          ]
+        },
+        {
+          "user_principal": "sara@kestrel.example",
+          "project_id": "kestrel-lab-prod",
+          "location": "us",
+          "edition": "frontline",
+          "state": "ASSIGNED",
+          "iam_roles": [
+            "roles/discoveryengine.agentspaceUser"
+          ]
+        },
+        {
+          "user_principal": "noah@kestrel.example",
+          "project_id": "kestrel-lab-prod",
+          "location": "us",
+          "edition": "none",
+          "state": "NO_LICENSE",
+          "iam_roles": [
+            "roles/discoveryengine.agentspaceAdmin"
+          ]
+        }
+      ]
+    }
+  },
+  "cancellation_checklist": [
+    "1. Plans & billing -> subscription -> Edit -> uncheck Auto renewal",
+    "2. Manage users -> select multi-region -> Unassign license",
+    "3. Distribute Licenses -> reclaim unassigned seats (max 1x/day)",
+    "4. Delete test Gemini Enterprise app and data stores ($0.00/hr)"
+  ]
+}
