@@ -1,0 +1,62 @@
+# Kestrel Dispatch Cloud Deploy pipeline (Lesson 8.5)
+# Schema verified against deploy.cloud.google.com/v1 on 2026-11-26.
+# Note: requireApproval lives on kind: Target (not on the stage).
+# Note: Cloud Run canary percentages MUST omit 100 (stable phase = 100%).
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: kestrel-dispatch-pipeline
+description: Kestrel Dispatch staging-to-prod safe release pipeline
+serialPipeline:
+  stages:
+    - targetId: kestrel-staging
+      profiles:
+        - staging
+      strategy:
+        standard:
+          verify: true
+    - targetId: kestrel-prod
+      profiles:
+        - prod
+      strategy:
+        canary:
+          runtimeConfig:
+            cloudRun:
+              automaticTrafficControl: true
+          canaryDeployment:
+            percentages:
+              - 10
+              - 50
+            verify: true
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: kestrel-staging
+description: Kestrel Dispatch staging Cloud Run target
+requireApproval: false
+run:
+  location: projects/kestrel-paa-lab/locations/us-central1
+executionConfigs:
+  - usages:
+      - RENDER
+      - DEPLOY
+      - VERIFY
+    serviceAccount: >-
+      kestrel-deploy-exec-sa@${PROJECT_ID}.iam.gserviceaccount.com
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: kestrel-prod
+description: Kestrel Dispatch production Cloud Run target (gated)
+requireApproval: true
+run:
+  location: projects/kestrel-paa-lab/locations/us-central1
+executionConfigs:
+  - usages:
+      - RENDER
+      - DEPLOY
+      - VERIFY
+    serviceAccount: >-
+      kestrel-deploy-exec-sa@${PROJECT_ID}.iam.gserviceaccount.com

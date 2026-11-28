@@ -1,0 +1,32 @@
+# Skaffold v4beta7 config for Cloud Deploy -> Cloud Run (Lesson 8.5)
+apiVersion: skaffold/v4beta7
+kind: Config
+metadata:
+  name: kestrel-dispatch-release
+profiles:
+  - name: staging
+    manifests:
+      rawYaml:
+        - service-staging.yaml
+  - name: prod
+    manifests:
+      rawYaml:
+        - service-prod.yaml
+deploy:
+  cloudrun: {}
+verify:
+  - name: kestrel-eval-verify
+    container:
+      name: kestrel-eval-verify
+      image: kestrel-eval-runner-image
+      command:
+        - /bin/sh
+      args:
+        - -c
+        - >-
+          python3 -m kestrel_eval.verify_release
+          --service-urls "$CLOUD_RUN_SERVICE_URLS"
+          --revision "$CLOUD_RUN_REVISION"
+          --target "$CLOUD_DEPLOY_TARGET"
+          --min-tool-acc 0.95
+          --min-groundedness 0.92

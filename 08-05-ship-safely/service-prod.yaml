@@ -1,0 +1,42 @@
+# Cloud Run production manifest for Cloud Deploy canary (Lesson 8.5)
+# Private by default (IAM roles/run.invoker; never allUsers).
+# Traffic stanza MUST be omitted for Cloud Deploy automaticTrafficControl.
+# Note: minScale is "0" for $0.00/hr lab hygiene; set service-level
+# min-instances >= 1 for latency-sensitive production SLAs.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: kestrel-dispatch-prod
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "10"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      serviceAccountName: >-
+        kestrel-dispatch-run-sa@${PROJECT_ID}.iam.gserviceaccount.com
+      containerConcurrency: 40
+      timeoutSeconds: 300
+      containers:
+        - image: kestrel-dispatch-image
+          ports:
+            - containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          env:
+            - name: KESTREL_ENV
+              value: prod
+            - name: GOOGLE_CLOUD_PROJECT
+              value: kestrel-paa-lab
+            - name: GOOGLE_CLOUD_LOCATION
+              value: global
+            - name: GOOGLE_GENAI_USE_ENTERPRISE
+              value: "TRUE"
+            - name: KESTREL_MODEL
+              value: gemini-3.8-flash
