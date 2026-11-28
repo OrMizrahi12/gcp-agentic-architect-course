@@ -1,0 +1,100 @@
+# Kestrel Couriers MCP Toolbox config (googleapis/mcp-toolbox v1.18.0)
+# Flat multi-doc YAML loaded via: toolbox --config=/app/tools.yaml
+# Credentials come from env vars / Secret Manager -- never hardcoded.
+
+kind: source
+name: kestrel-cloudsql-pg
+type: cloud-sql-postgres
+project: ${PROJECT_ID}
+region: ${REGION:us-central1}
+instance: ${INSTANCE_NAME:kestrel-dispatch-pg}
+database: ${KESTREL_DB_NAME:kestrel_dispatch}
+user: ${KESTREL_DB_USER}
+password: ${KESTREL_DB_PASSWORD}
+ipType: ${KESTREL_DB_IP_TYPE:public}
+---
+kind: tool
+name: lookup_parcel_by_tracking
+type: postgres-sql
+source: kestrel-cloudsql-pg
+description: >
+  Look up one Kestrel parcel by exact tracking_id (for example KC-88412).
+  Returns hub route, delivery status, delay_hours, and declared_value_usd.
+annotations:
+  readOnlyHint: true
+  idempotentHint: true
+parameters:
+  - name: tracking_id
+    type: string
+    description: Exact Kestrel tracking identifier such as KC-88412.
+statement: |
+  SELECT tracking_id, customer_id, origin_hub, destination_hub,
+         status, delay_hours, declared_value_usd
+  FROM parcels
+  WHERE tracking_id = $1
+  LIMIT 1;
+---
+kind: tool
+name: list_delayed_parcels_by_hub
+type: postgres-sql
+source: kestrel-cloudsql-pg
+description: >
+  List delayed parcels departing an origin_hub whose delay_hours meet or
+  exceed min_delay_hours, ordered from longest delay first.
+annotations:
+  readOnlyHint: true
+  idempotentHint: true
+parameters:
+  - name: origin_hub
+    type: string
+    description: Origin sorting hub code such as ORD-HUB or DFW-HUB.
+  - name: min_delay_hours
+    type: integer
+    description: Minimum delay threshold in whole hours (e.g. 10).
+statement: |
+  SELECT tracking_id, destination_hub, status, delay_hours,
+         declared_value_usd
+  FROM parcels
+  WHERE origin_hub = $1
+    AND delay_hours >= $2
+  ORDER BY delay_hours DESC
+  LIMIT 10;
+---
+kind: tool
+name: log_refund_escalation
+type: postgres-sql
+source: kestrel-cloudsql-pg
+description: >
+  Record a supervisor-only refund escalation in refund_requests for a
+  delayed parcel. Never expose this tool to read-only front-desk agents.
+annotations:
+  readOnlyHint: false
+  destructiveHint: false
+  idempotentHint: false
+parameters:
+  - name: tracking_id
+    type: string
+    description: Exact Kestrel tracking identifier for the escalated parcel.
+  - name: reason
+    type: string
+    description: Short operational justification for the refund escalation.
+  - name: requested_usd
+    type: float
+    description: Refund amount requested in US dollars.
+statement: |
+  INSERT INTO refund_requests (tracking_id, reason, requested_usd)
+  VALUES ($1, $2, $3)
+  RETURNING request_id, tracking_id, approval_status;
+---
+kind: toolset
+name: dispatch_readonly
+tools:
+  - lookup_parcel_by_tracking
+  - list_delayed_parcels_by_hub
+---
+kind: toolset
+name: dispatch_supervisor
+tools:
+  - lookup_parcel_by_tracking
+  - list_delayed_parcels_by_hub
+  - log_refund_escalation

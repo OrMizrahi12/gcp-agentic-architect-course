@@ -1,0 +1,78 @@
+# Exam Reference: OIDC Authenticated Params, Secure Params & Read-Only Lock
+# in MCP Toolbox for Databases v1.18.0 (googleapis/mcp-toolbox).
+# Kept separate from deployable tools.yaml so the quickstart runs without
+# creating a custom OAuth Client ID first.
+
+kind: source
+name: kestrel-readonly-pg
+type: cloud-sql-postgres
+project: ${PROJECT_ID}
+region: ${REGION:us-central1}
+instance: ${INSTANCE_NAME:kestrel-dispatch-pg}
+database: ${KESTREL_DB_NAME:kestrel_dispatch}
+# Omit user/password to authenticate with Cloud SQL IAM via ADC!
+# readOnly: true locks the session (cloudsql_session_read_only=locked)
+# and prunes write tools at the engine and MCP manifest layers.
+readOnly: true
+---
+kind: authService
+name: kestrel-google-oidc
+type: google
+clientId: ${KESTREL_OIDC_CLIENT_ID}
+---
+kind: tool
+name: list_my_parcels_oidc
+type: postgres-sql
+source: kestrel-readonly-pg
+description: >
+  List parcels owned by the authenticated caller. The customer_id value is
+  bound server-side from the verified OIDC JWT sub claim, never the LLM.
+authRequired:
+  - kestrel-google-oidc
+annotations:
+  readOnlyHint: true
+  idempotentHint: true
+parameters:
+  - name: customer_id
+    type: string
+    description: Bound automatically from the verified OIDC JWT sub claim.
+    authServices:
+      - name: kestrel-google-oidc
+        field: sub
+statement: |
+  SELECT tracking_id, origin_hub, destination_hub, status, delay_hours
+  FROM parcels
+  WHERE customer_id = $1
+  ORDER BY delay_hours DESC
+  LIMIT 10;
+---
+kind: tool
+name: lookup_customer_parcel_secure
+type: postgres-sql
+source: kestrel-readonly-pg
+description: >
+  Look up a parcel for an application-supplied tenant customer_id passed
+  out-of-band via secure_params (MCP 2026-07-28 secureInputSchema).
+annotations:
+  readOnlyHint: true
+  idempotentHint: true
+parameters:
+  - name: customer_id
+    type: string
+    description: App-injected customer ID hidden from the LLM schema.
+    secure: true
+  - name: tracking_id
+    type: string
+    description: Exact Kestrel tracking identifier requested by the user.
+statement: |
+  SELECT tracking_id, origin_hub, destination_hub, status, delay_hours
+  FROM parcels
+  WHERE customer_id = $1
+    AND tracking_id = $2
+  LIMIT 1;
+---
+kind: toolset
+name: customer_self_service
+tools:
+  - list_my_parcels_oidc
+  - lookup_customer_parcel_secure
