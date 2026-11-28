@@ -1,0 +1,134 @@
+[
+  {
+    "doc_id": "sop-coldchain-409",
+    "code": "ERR-409-COLDCHAIN",
+    "category": "incident-runbook",
+    "title": "Code ERR-409-COLDCHAIN telemetry conflict",
+    "summary": "Immediate telemetry triage for ERR-409-COLDCHAIN on active lane manifest KC-88412.",
+    "body": "When gate telemetry emits ERR-409-COLDCHAIN against manifest KC-88412, isolate the tote at Bay 4, attach backup dry-ice pack DI-9, log logger checksum, and request shift lead sign-off within 45 minutes before re-dispatch.",
+    "region": "us-central1",
+    "priority": 1,
+    "tags": ["ERR-409-COLDCHAIN", "KC-88412", "telemetry", "bay-4"]
+  },
+  {
+    "doc_id": "sop-coldchain-general",
+    "code": "SOP-CC-100",
+    "category": "cold-chain",
+    "title": "General cold-chain parcel recovery guide",
+    "summary": "Standard cold-chain parcel recovery checklist for delayed refrigerated freight.",
+    "body": "Cold-chain parcel recovery begins by verifying container insulation integrity, auditing transit timestamps, re-routing stalled refrigerated parcels to the nearest chilled hub, and notifying the dispatch recovery queue.",
+    "region": "us-central1",
+    "priority": 2,
+    "tags": ["cold-chain", "recovery", "refrigerated", "parcel"]
+  },
+  {
+    "doc_id": "sop-parcel-recovery-general",
+    "code": "SOP-REC-205",
+    "category": "operations",
+    "title": "Priority parcel recovery workflow",
+    "summary": "Hub exception recovery workflow for misrouted priority parcels and couriers.",
+    "body": "During priority parcel recovery, dispatch agents locate the last hub scan, open an exception recovery ticket, assign an express courier sweep, and update the consignee ETA after hub re-induction.",
+    "region": "us-central1",
+    "priority": 3,
+    "tags": ["parcel", "recovery", "exception", "dispatch"]
+  },
+  {
+    "doc_id": "sop-biologics-3002",
+    "code": "HS-3002-15",
+    "category": "customs-pharma",
+    "title": "HS-3002-15 immunobiological thermal excursion",
+    "summary": "Quarantine disposition for sub-zero immunobiological payloads exceeding temperature thresholds during border clearance.",
+    "body": "Under tariff HS-3002-15, any sub-zero immunobiological consignment showing ambient drift above minus twenty Celsius after border clearance quarantine must stay sealed in pharma vault P2, preserve continuous thermal logs, and await QA pharmacist release.",
+    "region": "us-central1",
+    "priority": 1,
+    "tags": ["HS-3002-15", "biologics", "thermal-excursion", "quarantine"]
+  },
+  {
+    "doc_id": "sop-customs-dry-box",
+    "code": "SOP-CUS-088",
+    "category": "customs-billing",
+    "title": "Dry apparel box customs hold and frozen account",
+    "summary": "Handling a standard cardboard box on customs hold when the shipper has a frozen account.",
+    "body": "When a dry apparel box arrived at the warm staging dock under a customs hold because of a frozen billing account, pause brokerage release until the accounts desk clears the invoice and emails a release token.",
+    "region": "us-central1",
+    "priority": 3,
+    "tags": ["customs", "hold", "box", "billing"]
+  },
+  {
+    "doc_id": "sop-scanner-404",
+    "code": "ERR-404-SCAN",
+    "category": "incident-runbook",
+    "title": "Code ERR-404-SCAN missing barcode lookup",
+    "summary": "Recovery procedure when a handheld scanner raises ERR-404-SCAN on an unreadable parcel label.",
+    "body": "If dock scanners return ERR-404-SCAN during parcel recovery, photograph the damaged waybill, look up the shipper reference in Dispatch, print a replacement barcode label, and re-scan at intake.",
+    "region": "us-central1",
+    "priority": 2,
+    "tags": ["ERR-404-SCAN", "scanner", "barcode", "recovery"]
+  },
+  {
+    "doc_id": "sop-hazmat-512",
+    "code": "ERR-512-HAZMAT",
+    "category": "safety",
+    "title": "Code ERR-512-HAZMAT lithium battery segregation",
+    "summary": "Mandatory segregation for HS-8507-60 lithium cells flagged with ERR-512-HAZMAT.",
+    "body": "Parcels declared under HS-8507-60 that trigger ERR-512-HAZMAT fail air-cargo screening and must transfer to ground hazmat cage H1 with Class 9 placards and updated dangerous-goods paperwork.",
+    "region": "us-central1",
+    "priority": 1,
+    "tags": ["ERR-512-HAZMAT", "HS-8507-60", "lithium", "hazmat"]
+  },
+  {
+    "doc_id": "sop-chilled-ambient-alert",
+    "code": "SOP-CC-142",
+    "category": "cold-chain",
+    "title": "Warehouse chiller ambient sensor calibration",
+    "summary": "Weekly probe calibration for refrigerated hub rooms storing chilled produce and floral freight.",
+    "body": "Facility technicians calibrate ambient temperature probes every Monday across chilled rooms storing cut flowers and fresh produce, replacing any thermistor drifting beyond half a degree Celsius.",
+    "region": "us-central1",
+    "priority": 3,
+    "tags": ["cold-chain", "sensor", "calibration", "chilled"]
+  },
+  {
+    "doc_id": "sop-customs-clearance-tier2",
+    "code": "SOP-CUS-210",
+    "category": "customs",
+    "title": "Tier-2 commercial invoice verification",
+    "summary": "Broker escalation path for commercial invoices missing Harmonized System codes.",
+    "body": "When cross-border freight stalls in border inspection due to missing Harmonized System classification, request the exporter commercial invoice, verify country of origin, and transmit an amended electronic manifest.",
+    "region": "us-central1",
+    "priority": 2,
+    "tags": ["customs", "invoice", "harmonized-system", "broker"]
+  },
+  {
+    "doc_id": "sop-express-sla-refund",
+    "code": "SOP-SLA-301",
+    "category": "customer-policy",
+    "title": "Next-morning express SLA refund rules",
+    "summary": "Eligibility rules for shipping fee credits on late next-morning express deliveries.",
+    "body": "Customers qualify for a full shipping fee credit when a domestic next-morning express parcel misses its 10:30 AM commitment due to carrier routing delay, excluding severe weather and customs inspection holds.",
+    "region": "us-central1",
+    "priority": 2,
+    "tags": ["sla", "refund", "express", "credit"]
+  },
+  {
+    "doc_id": "sop-pharma-packaging",
+    "code": "SOP-PH-410",
+    "category": "customs-pharma",
+    "title": "Validated thermal shippers for clinical kits",
+    "summary": "Pre-conditioning dry-ice and phase-change liners for clinical trial kits.",
+    "body": "Clinical trial consignments require validated 72-hour insulated shippers pre-conditioned at minus twenty Celsius for twenty-four hours prior to courier pickup, with dual digital data loggers inside the inner liner.",
+    "region": "us-central1",
+    "priority": 2,
+    "tags": ["pharma", "clinical", "thermal", "packaging"]
+  },
+  {
+    "doc_id": "sop-high-value-chain",
+    "code": "SOP-SEC-501",
+    "category": "security",
+    "title": "High-value dual-custody chain of signature",
+    "summary": "Dual-custody seal verification for insured parcels above ten thousand dollars.",
+    "body": "High-value parcels above ten thousand dollars require tamper-evident seal numbers recorded at every hub handoff, dual badge scans at vault entry, and photo ID verification on final recipient signature.",
+    "region": "us-central1",
+    "priority": 1,
+    "tags": ["security", "high-value", "custody", "seal"]
+  }
+]
