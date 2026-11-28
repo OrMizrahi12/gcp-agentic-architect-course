@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: Kestrel Hub Weather Lookup API
+  version: "1.0.0"
+  description: >-
+    Read-only Open-Meteo REST endpoints used by Kestrel Dispatch
+    to assess weather-delay risk at freight hubs.
+servers:
+  - url: https://api.open-meteo.com
+    description: Public Open-Meteo forecast service (read-only)
+paths:
+  /v1/forecast:
+    get:
+      operationId: getHubForecast
+      summary: Get current weather conditions for a Kestrel freight hub.
+      description: >-
+        Returns live temperature, wind speed, precipitation, and
+        weather code for a hub latitude and longitude.
+      parameters:
+        - name: latitude
+          in: query
+          required: true
+          description: Hub latitude in decimal degrees.
+          schema:
+            type: number
+        - name: longitude
+          in: query
+          required: true
+          description: Hub longitude in decimal degrees.
+          schema:
+            type: number
+        - name: current
+          in: query
+          required: false
+          description: Comma-separated current weather fields.
+          schema:
+            type: string
+            default: >-
+              temperature_2m,wind_speed_10m,precipitation,weather_code
+        - name: temperature_unit
+          in: query
+          required: false
+          description: Temperature unit (fahrenheit or celsius).
+          schema:
+            type: string
+            enum: [fahrenheit, celsius]
+            default: fahrenheit
+        - name: wind_speed_unit
+          in: query
+          required: false
+          description: Wind speed unit (mph or kmh).
+          schema:
+            type: string
+            enum: [mph, kmh]
+            default: mph
+      responses:
+        "200":
+          description: Current hub weather snapshot.
+          content:
+            application/json:
+              schema:
+                type: object
+  /v1/elevation:
+    get:
+      operationId: getHubElevation
+      summary: Get terrain elevation for a latitude and longitude.
+      description: >-
+        Secondary endpoint intentionally excluded by tool_filter so
+        Dispatch only loads weather-delay operations into context.
+      parameters:
+        - name: latitude
+          in: query
+          required: true
+          description: Hub latitude in decimal degrees.
+          schema:
+            type: number
+        - name: longitude
+          in: query
+          required: true
+          description: Hub longitude in decimal degrees.
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Elevation in meters.
+          content:
+            application/json:
+              schema:
+                type: object
