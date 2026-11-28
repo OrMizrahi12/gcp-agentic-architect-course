@@ -1,0 +1,87 @@
+{
+  "tools": [
+    {
+      "name": "lookup_customs_clearance",
+      "description": "Looks up Kestrel customs clearance status, hub, duty USD, and hold reason for a KC-NNNNN parcel.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tracking_id": {
+            "type": "string",
+            "description": "Kestrel tracking identifier matching KC-NNNNN."
+          }
+        },
+        "required": ["tracking_id"]
+      },
+      "annotations": {
+        "title": "Lookup Customs Clearance",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "calculate_expedited_reroute",
+      "description": "Quotes expedited reroute fee and ETA for a cleared parcel to a Kestrel destination hub.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tracking_id": {
+            "type": "string",
+            "description": "Kestrel tracking identifier matching KC-NNNNN."
+          },
+          "destination_hub": {
+            "type": "string",
+            "enum": ["BOS-HUB", "ORD-HUB", "DEN-HUB", "JFK-HUB"]
+          },
+          "priority_tier": {
+            "type": "string",
+            "enum": ["next_flight", "same_day_ground"]
+          }
+        },
+        "required": ["tracking_id", "destination_hub"]
+      },
+      "annotations": {
+        "title": "Calculate Expedited Reroute",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "evaluate_refund_policy",
+      "description": "Evaluates Kestrel proprietary delay refund eligibility and payout amount for a parcel claim.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tracking_id": {
+            "type": "string"
+          },
+          "delay_hours": {
+            "type": "number"
+          },
+          "claim_amount_usd": {
+            "type": "number"
+          },
+          "service_tier": {
+            "type": "string",
+            "enum": ["express", "standard", "priority_air"]
+          }
+        },
+        "required": ["tracking_id", "delay_hours", "claim_amount_usd"]
+      },
+      "annotations": {
+        "title": "Evaluate Refund Policy",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "com.googleapis.iap/PolicyHints": {
+          "authorization": {
+            "toolDisabled": false,
+            "hitlMode": "HITL_MODE_IF_UNSAFE"
+          }
+        }
+      }
+    }
+  ]
+}

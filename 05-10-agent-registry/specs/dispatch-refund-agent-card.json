@@ -1,0 +1,38 @@
+{
+  "name": "dispatch-refund-agent",
+  "description": "Kestrel Couriers A2A specialist that evaluates SLA delay refunds and issues carrier credits.",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "supportedInterfaces": [
+    {
+      "url": "https://dispatch-refund-agent.us-central1.run.app/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "skills": [
+    {
+      "id": "evaluate_delay_refund",
+      "name": "Evaluate Delay Refund",
+      "description": "Checks Kestrel SLA delay thresholds and customs hold exclusions for parcel refund claims.",
+      "tags": ["refunds", "sla", "kestrel", "dispatch"],
+      "examples": [
+        "Check whether parcel KC-88412 qualifies for an express delay refund."
+      ]
+    },
+    {
+      "id": "issue_carrier_credit",
+      "name": "Issue Carrier Credit",
+      "description": "Prepares an approved carrier-fault credit memo up to the automated 150 USD ceiling.",
+      "tags": ["credits", "refunds", "billing", "kestrel"],
+      "examples": [
+        "Prepare a carrier-fault delay credit for parcel KC-77304."
+      ]
+    }
+  ]
+}
