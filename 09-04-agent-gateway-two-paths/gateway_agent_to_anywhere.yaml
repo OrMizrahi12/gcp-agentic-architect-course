@@ -1,0 +1,13 @@
+# Kestrel Dispatch — Path 2: Agent-to-Anywhere (Outbound / Egress)
+# Import:
+#   gcloud network-services agent-gateways import kestrel-egress \
+#     --source=gateway_agent_to_anywhere.yaml --location=us-central1
+# Adopts default-deny until AuthzPolicy + IAM UAP authorize traffic.
+name: kestrel-egress
+description: Kestrel Dispatch outbound Agent-to-Anywhere gateway
+protocols:
+- MCP
+googleManaged:
+  governedAccessPath: AGENT_TO_ANYWHERE
+registries:
+- //agentregistry.googleapis.com/projects/kestrel-paa-lab/locations/us-central1

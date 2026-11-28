@@ -1,0 +1,12 @@
+# Network Security AuthzPolicy linking egress gateway to IAP extension
+# Always delete AuthzPolicy BEFORE deleting its AuthzExtension.
+name: kestrel-egress-iap-policy
+target:
+  resources:
+  - projects/kestrel-paa-lab/locations/us-central1/agentGateways/kestrel-egress
+policyProfile: REQUEST_AUTHZ
+action: CUSTOM
+customProvider:
+  authzExtension:
+    resources:
+    - projects/kestrel-paa-lab/locations/us-central1/authzExtensions/kestrel-iap

@@ -1,0 +1,9 @@
+# IAP Authorization Extension — DRY_RUN (Audit-only) mode
+# Evaluates UAP + PAB and logs violations without blocking traffic.
+name: kestrel-iap
+service: iap.googleapis.com
+failOpen: false
+timeout: 1s
+metadata:
+  iapPolicyVersion: "V2"
+  iamEnforcementMode: "DRY_RUN"

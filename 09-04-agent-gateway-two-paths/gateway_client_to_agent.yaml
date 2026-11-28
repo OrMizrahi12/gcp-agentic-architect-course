@@ -1,0 +1,11 @@
+# Kestrel Dispatch — Path 1: Client-to-Agent (Inbound / Ingress)
+# Import:
+#   gcloud network-services agent-gateways import kestrel-ingress \
+#     --source=gateway_client_to_agent.yaml --location=us-central1
+# Client-to-Agent skips Agent Registry and has no default-deny.
+name: kestrel-ingress
+description: Kestrel Dispatch inbound Client-to-Agent gateway
+protocols:
+- MCP
+googleManaged:
+  governedAccessPath: CLIENT_TO_AGENT

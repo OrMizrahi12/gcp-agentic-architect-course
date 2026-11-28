@@ -1,0 +1,8 @@
+# IAP Authorization Extension — Active ENFORCED mode
+# Omit iamEnforcementMode in CLI/Terraform/API to enforce policies.
+name: kestrel-iap
+service: iap.googleapis.com
+failOpen: false
+timeout: 1s
+metadata:
+  iapPolicyVersion: "V2"
