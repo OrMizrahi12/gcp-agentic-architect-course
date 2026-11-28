@@ -1,0 +1,16 @@
+{
+  "displayName": "Kestrel Dispatch Agent Boundary",
+  "details": {
+    "enforcementVersion": "4",
+    "rules": [
+      {
+        "description": "Allow Kestrel lab and shared catalog projects",
+        "resources": [
+          "//cloudresourcemanager.googleapis.com/projects/100100200300",
+          "//cloudresourcemanager.googleapis.com/projects/100100200400"
+        ],
+        "effect": "ALLOW"
+      }
+    ]
+  }
+}
