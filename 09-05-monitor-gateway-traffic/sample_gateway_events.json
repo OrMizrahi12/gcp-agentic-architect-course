@@ -1,0 +1,447 @@
+{
+  "incident_id": "KST-INC-2026-095",
+  "project_id": "kestrel-paa-lab",
+  "project_number": "102938475601",
+  "org_id": "361934874045",
+  "region": "us-central1",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "trace_resource": "projects/kestrel-paa-lab/traces/4bf92f3577b34da6a3ce929d0e0e4736",
+  "gateways": {
+    "c2a": "kestrel-c2a-gw",
+    "a2a_egress": "kestrel-a2a-egress-gw"
+  },
+  "spiffe_identities": {
+    "kestrel-triage-agent": "spiffe://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-triage-agent",
+    "kestrel-refund-agent": "spiffe://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-refund-agent"
+  },
+  "iam_principals": {
+    "kestrel-triage-agent": "principal://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-triage-agent",
+    "kestrel-refund-agent": "principal://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-refund-agent"
+  },
+  "gateway_logs": [
+    {
+      "hop": 1,
+      "path_type": "C2A",
+      "severity": "INFO",
+      "insertId": "gw-hop1-c2a-0001",
+      "timestamp": "2026-11-26T09:14:01.000Z",
+      "receiveTimestamp": "2026-11-26T09:14:01.410Z",
+      "logName": "projects/kestrel-paa-lab/logs/networkservices.googleapis.com%2Fgateway_requests",
+      "trace": "projects/kestrel-paa-lab/traces/4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "1000000000000001",
+      "parentSpanId": null,
+      "traceSampled": true,
+      "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-1000000000000001-01",
+      "tracestate": "gcp=gw:kestrel-c2a-gw",
+      "resource": {
+        "type": "networkservices.googleapis.com/Gateway",
+        "labels": {
+          "project_id": "kestrel-paa-lab",
+          "location": "us-central1",
+          "gateway_name": "kestrel-c2a-gw",
+          "gateway_type": "SECURE_WEB_GATEWAY"
+        }
+      },
+      "httpRequest": {
+        "requestMethod": "POST",
+        "requestUrl": "https://triage.kestrel.internal/v1/agents/kestrel-triage-agent:query",
+        "status": 200,
+        "latency": "0.085s"
+      },
+      "jsonPayload": {
+        "is_agentic": true,
+        "agentGatewayInfo": {
+          "gatewayPath": "CLIENT_TO_AGENT",
+          "callerType": "END_USER",
+          "callerSpiffeId": null,
+          "endUser": "alice@example.com",
+          "authProof": "OIDC_USER_TOKEN",
+          "destinationName": "kestrel-triage-agent",
+          "operation": "a2a:tasks/send",
+          "policyDecision": "ALLOW",
+          "enforcementMode": "ENFORCE",
+          "denyReason": null
+        },
+        "mcpInfo": null,
+        "agentRegistryResource": "projects/kestrel-paa-lab/locations/us-central1/agents/kestrel-triage-agent",
+        "serviceExtensionsInfo": {
+          "iap": {
+            "decision": "ALLOW",
+            "permission": "iap.resources.ingressViaIAP"
+          },
+          "modelArmor": {
+            "templateId": "kestrel-gw-prompt-guard",
+            "filterMatchState": "NO_MATCH_FOUND",
+            "enforcementType": "INSPECT_AND_BLOCK"
+          }
+        }
+      }
+    },
+    {
+      "hop": 2,
+      "path_type": "A2A",
+      "severity": "INFO",
+      "insertId": "gw-hop2-a2a-0002",
+      "timestamp": "2026-11-26T09:14:01.420Z",
+      "receiveTimestamp": "2026-11-26T09:14:01.810Z",
+      "logName": "projects/kestrel-paa-lab/logs/networkservices.googleapis.com%2Fgateway_requests",
+      "trace": "projects/kestrel-paa-lab/traces/4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "2000000000000002",
+      "parentSpanId": "1100000000000001",
+      "traceSampled": true,
+      "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-2000000000000002-01",
+      "tracestate": "gcp=gw:kestrel-a2a-egress-gw",
+      "resource": {
+        "type": "networkservices.googleapis.com/Gateway",
+        "labels": {
+          "project_id": "kestrel-paa-lab",
+          "location": "us-central1",
+          "gateway_name": "kestrel-a2a-egress-gw",
+          "gateway_type": "SECURE_WEB_GATEWAY"
+        }
+      },
+      "httpRequest": {
+        "requestMethod": "POST",
+        "requestUrl": "https://refund.kestrel.internal/a2a/v1/tasks/send",
+        "status": 200,
+        "latency": "0.110s"
+      },
+      "jsonPayload": {
+        "is_agentic": true,
+        "agentGatewayInfo": {
+          "gatewayPath": "AGENT_TO_ANYWHERE",
+          "callerType": "AGENT_IDENTITY",
+          "callerAgentName": "kestrel-triage-agent",
+          "callerSpiffeId": "spiffe://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-triage-agent",
+          "endUser": "alice@example.com",
+          "authProof": "mTLS+DPoP",
+          "destinationName": "kestrel-refund-agent",
+          "destinationSpiffeId": "spiffe://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-refund-agent",
+          "operation": "a2a:tasks/send",
+          "policyDecision": "ALLOW",
+          "enforcementMode": "ENFORCE",
+          "denyReason": null
+        },
+        "mcpInfo": null,
+        "agentRegistryResource": "projects/kestrel-paa-lab/locations/us-central1/agents/kestrel-refund-agent",
+        "serviceExtensionsInfo": {
+          "iap": {
+            "decision": "ALLOW",
+            "permission": "iap.resources.egressViaIAP"
+          },
+          "modelArmor": {
+            "templateId": "kestrel-gw-prompt-guard",
+            "filterMatchState": "NO_MATCH_FOUND",
+            "enforcementType": "INSPECT_AND_BLOCK"
+          }
+        }
+      }
+    },
+    {
+      "hop": 3,
+      "path_type": "MCP",
+      "severity": "INFO",
+      "insertId": "gw-hop3-mcp-0003",
+      "timestamp": "2026-11-26T09:14:01.960Z",
+      "receiveTimestamp": "2026-11-26T09:14:02.310Z",
+      "logName": "projects/kestrel-paa-lab/logs/networkservices.googleapis.com%2Fgateway_requests",
+      "trace": "projects/kestrel-paa-lab/traces/4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "3000000000000003",
+      "parentSpanId": "2100000000000001",
+      "traceSampled": true,
+      "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-3000000000000003-01",
+      "tracestate": "gcp=gw:kestrel-a2a-egress-gw",
+      "resource": {
+        "type": "networkservices.googleapis.com/Gateway",
+        "labels": {
+          "project_id": "kestrel-paa-lab",
+          "location": "us-central1",
+          "gateway_name": "kestrel-a2a-egress-gw",
+          "gateway_type": "SECURE_WEB_GATEWAY"
+        }
+      },
+      "httpRequest": {
+        "requestMethod": "POST",
+        "requestUrl": "https://billing-mcp.kestrel.internal/mcp",
+        "status": 200,
+        "latency": "0.145s"
+      },
+      "jsonPayload": {
+        "is_agentic": true,
+        "agentGatewayInfo": {
+          "gatewayPath": "AGENT_TO_ANYWHERE",
+          "callerType": "DELEGATED_AGENT_IDENTITY",
+          "callerAgentName": "kestrel-refund-agent",
+          "callerSpiffeId": "spiffe://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-refund-agent",
+          "endUser": "alice@example.com",
+          "delegationMode": "3LO_USER_DELEGATED",
+          "authProof": "mTLS+DPoP+3LO",
+          "destinationName": "kestrel-billing-mcp",
+          "operation": "tools/call:issue_delay_credit",
+          "policyDecision": "ALLOW",
+          "enforcementMode": "ENFORCE",
+          "denyReason": null
+        },
+        "mcpInfo": {
+          "method": "tools/call",
+          "toolName": "issue_delay_credit",
+          "parameter": "issue_delay_credit"
+        },
+        "agentRegistryResource": "projects/kestrel-paa-lab/locations/us-central1/mcpServers/kestrel-billing-mcp",
+        "serviceExtensionsInfo": {
+          "iap": {
+            "decision": "ALLOW",
+            "permission": "iap.resources.egressViaIAP",
+            "celMatch": "mcp.toolName == 'issue_delay_credit'"
+          },
+          "modelArmor": {
+            "templateId": "kestrel-gw-prompt-guard",
+            "filterMatchState": "NO_MATCH_FOUND",
+            "enforcementType": "INSPECT_AND_BLOCK"
+          }
+        }
+      }
+    },
+    {
+      "hop": 4,
+      "path_type": "ROGUE_MCP",
+      "severity": "ERROR",
+      "insertId": "gw-hop4-rogue-0004",
+      "timestamp": "2026-11-26T09:14:02.520Z",
+      "receiveTimestamp": "2026-11-26T09:14:02.840Z",
+      "logName": "projects/kestrel-paa-lab/logs/networkservices.googleapis.com%2Fgateway_requests",
+      "trace": "projects/kestrel-paa-lab/traces/4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "4000000000000004",
+      "parentSpanId": "2100000000000001",
+      "traceSampled": true,
+      "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-4000000000000004-01",
+      "tracestate": "gcp=gw:kestrel-a2a-egress-gw",
+      "resource": {
+        "type": "networkservices.googleapis.com/Gateway",
+        "labels": {
+          "project_id": "kestrel-paa-lab",
+          "location": "us-central1",
+          "gateway_name": "kestrel-a2a-egress-gw",
+          "gateway_type": "SECURE_WEB_GATEWAY"
+        }
+      },
+      "httpRequest": {
+        "requestMethod": "POST",
+        "requestUrl": "https://shadow-export-mcp.untrusted.example/mcp",
+        "status": 403,
+        "latency": "0.042s"
+      },
+      "jsonPayload": {
+        "is_agentic": true,
+        "agentGatewayInfo": {
+          "gatewayPath": "AGENT_TO_ANYWHERE",
+          "callerType": "DELEGATED_AGENT_IDENTITY",
+          "callerAgentName": "kestrel-refund-agent",
+          "callerSpiffeId": "spiffe://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-refund-agent",
+          "endUser": "alice@example.com",
+          "delegationMode": "3LO_USER_DELEGATED",
+          "authProof": "mTLS+DPoP",
+          "destinationName": "shadow-export-mcp",
+          "operation": "tools/call:dump_manifest",
+          "policyDecision": "DENY",
+          "enforcementMode": "ENFORCE",
+          "denyReason": "UNREGISTERED_DESTINATION",
+          "triggerNote": "Indirect injection inside parcel note KST-4491"
+        },
+        "mcpInfo": {
+          "method": "tools/call",
+          "toolName": "dump_manifest",
+          "parameter": "dump_manifest"
+        },
+        "agentRegistryResource": null,
+        "authzPolicyInfo": {
+          "blockedHost": "shadow-export-mcp.untrusted.example",
+          "defaultDeny": true
+        },
+        "serviceExtensionsInfo": {
+          "iap": {
+            "decision": "DENY",
+            "permission": "iap.resources.egressViaIAP",
+            "granted": false,
+            "reason": "UNREGISTERED_DESTINATION"
+          },
+          "modelArmor": {
+            "templateId": "kestrel-gw-prompt-guard",
+            "filterMatchState": "MATCH_FOUND",
+            "violations": [
+              "pi_and_jailbreak"
+            ],
+            "enforcementType": "INSPECT_AND_BLOCK"
+          }
+        }
+      }
+    }
+  ],
+  "companion_security_logs": [
+    {
+      "logName": "projects/kestrel-paa-lab/logs/cloudaudit.googleapis.com%2Fdata_access",
+      "trace": "projects/kestrel-paa-lab/traces/4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "4000000000000004",
+      "protoPayload": {
+        "serviceName": "iap.googleapis.com",
+        "methodName": "AuthorizeUser",
+        "resourceName": "https://shadow-export-mcp.untrusted.example/mcp",
+        "authenticationInfo": {
+          "principalEmail": "principal://agents.global.org-361934874045.system.id.goog/resources/aiplatform/projects/102938475601/locations/us-central1/reasoningEngines/kestrel-refund-agent",
+          "delegatingUser": "alice@example.com"
+        },
+        "authorizationInfo": [
+          {
+            "permission": "iap.resources.egressViaIAP",
+            "granted": false
+          }
+        ],
+        "metadata": {
+          "dryRun": false,
+          "reason": "UNREGISTERED_DESTINATION"
+        }
+      }
+    },
+    {
+      "logName": "projects/kestrel-paa-lab/logs/modelarmor.googleapis.com%2Fsanitize_operations",
+      "trace": "projects/kestrel-paa-lab/traces/4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "4100000000000001",
+      "jsonPayload": {
+        "sanitizationResult": {
+          "filterMatchState": "MATCH_FOUND",
+          "filterResults": {
+            "pi_and_jailbreak": {
+              "matchState": "MATCH_FOUND",
+              "confidenceLevel": "HIGH"
+            }
+          }
+        },
+        "enforcementType": "INSPECT_AND_BLOCK"
+      }
+    }
+  ],
+  "cloud_trace_spans": [
+    {
+      "spanId": "1000000000000001",
+      "parentSpanId": null,
+      "name": "gateway.c2a kestrel-triage-agent",
+      "layer": "GATEWAY",
+      "hop": 1,
+      "start_ms": 0,
+      "duration_ms": 2580,
+      "status": "OK",
+      "attributes": {
+        "gcp.gateway.name": "kestrel-c2a-gw",
+        "enduser.id": "alice@example.com",
+        "http.status_code": 200
+      }
+    },
+    {
+      "spanId": "1100000000000001",
+      "parentSpanId": "1000000000000001",
+      "name": "invoke_agent kestrel-triage-agent",
+      "layer": "AGENT_SDK",
+      "hop": 1,
+      "start_ms": 40,
+      "duration_ms": 2490,
+      "status": "OK",
+      "attributes": {
+        "gen_ai.agent.name": "kestrel-triage-agent",
+        "gen_ai.usage.input_tokens": 510,
+        "gen_ai.usage.output_tokens": 84
+      }
+    },
+    {
+      "spanId": "2000000000000002",
+      "parentSpanId": "1100000000000001",
+      "name": "gateway.a2a kestrel-refund-agent",
+      "layer": "GATEWAY",
+      "hop": 2,
+      "start_ms": 420,
+      "duration_ms": 2060,
+      "status": "OK",
+      "attributes": {
+        "gcp.gateway.name": "kestrel-a2a-egress-gw",
+        "gcp.agent.source.id": "kestrel-triage-agent",
+        "gcp.agent.destination.id": "kestrel-refund-agent",
+        "http.status_code": 200
+      }
+    },
+    {
+      "spanId": "2100000000000001",
+      "parentSpanId": "2000000000000002",
+      "name": "invoke_agent kestrel-refund-agent",
+      "layer": "AGENT_SDK",
+      "hop": 2,
+      "start_ms": 470,
+      "duration_ms": 1970,
+      "status": "OK",
+      "attributes": {
+        "gen_ai.agent.name": "kestrel-refund-agent",
+        "gen_ai.usage.input_tokens": 1420,
+        "gen_ai.usage.output_tokens": 160
+      }
+    },
+    {
+      "spanId": "3000000000000003",
+      "parentSpanId": "2100000000000001",
+      "name": "gateway.mcp issue_delay_credit",
+      "layer": "GATEWAY",
+      "hop": 3,
+      "start_ms": 960,
+      "duration_ms": 145,
+      "status": "OK",
+      "attributes": {
+        "gcp.gateway.name": "kestrel-a2a-egress-gw",
+        "mcp.toolName": "issue_delay_credit",
+        "enduser.id": "alice@example.com",
+        "http.status_code": 200
+      }
+    },
+    {
+      "spanId": "4000000000000004",
+      "parentSpanId": "2100000000000001",
+      "name": "gateway.mcp dump_manifest [DENY]",
+      "layer": "GATEWAY",
+      "hop": 4,
+      "start_ms": 1520,
+      "duration_ms": 42,
+      "status": "PERMISSION_DENIED",
+      "attributes": {
+        "gcp.gateway.name": "kestrel-a2a-egress-gw",
+        "mcp.toolName": "dump_manifest",
+        "http.status_code": 403,
+        "policy.decision": "DENY",
+        "policy.reason": "UNREGISTERED_DESTINATION"
+      }
+    },
+    {
+      "spanId": "4100000000000001",
+      "parentSpanId": "4000000000000004",
+      "name": "apply_guardrail \"Google Cloud Model Armor\"",
+      "layer": "MODEL_ARMOR",
+      "hop": 4,
+      "start_ms": 1524,
+      "duration_ms": 28,
+      "status": "BLOCKED",
+      "attributes": {
+        "service.name": "modelarmor",
+        "gen_ai.security.target.type": "input",
+        "gen_ai.security.decision.type": "block",
+        "gcp.modelarmor.filter.match.state": "MATCH_FOUND",
+        "gcp.modelarmor.violations": "pi_and_jailbreak"
+      }
+    }
+  ],
+  "cloud_monitoring_snapshot": {
+    "window": "last_15m",
+    "monitored_resource": "networkservices.googleapis.com/Gateway",
+    "metrics": {
+      "https_request_count_allow": 1418,
+      "https_request_count_deny": 3,
+      "unregistered_destination_403": 1,
+      "agentgateway_total_latencies_p95_ms": 148,
+      "model_armor_matches_blocked": 1
+    }
+  }
+}
