@@ -1,0 +1,69 @@
+# Kestrel Dispatch — Layer 1 Deterministic Access Policy (IAM UAP V2)
+# Enforced via IAP on Agent Gateway (iapPolicyVersion: "V2")
+# Prereq: disable constraints/iam.managed.disableAccessPolicyBindings
+policy_id: kestrel-egress-uap
+project: kestrel-paa-lab
+location: global
+gateway_location: us-central1
+gateway_name: kestrel-egress-gw
+permission: iap.googleapis.com/resources.egressViaIAP
+enforcement_mode: ENFORCED
+dry_run_metadata_key: iamEnforcementMode
+principal_trust_domain: agents.global.org-kestrel.system.id.goog
+evaluation_precedence: PAB_THEN_DENY_THEN_ALLOW
+rules:
+- rule_id: deny-triage-mutating-tools
+  effect: DENY
+  description: Block triage agent from write or destructive MCP tools
+  principals: [kestrel-triage-agent]
+  tool_names: [issue_delay_credit, delete_shipment]
+  require_read_only: false
+  cel_uap_v2: >-
+    destination.agent_registry.mcp_server.tool.name in
+    ['issue_delay_credit', 'delete_shipment'] ||
+    !destination.agent_registry.mcp_server.tool.annotations.read_only_hint
+  cel_mcp_alias: >-
+    mcp.toolName in ['issue_delay_credit', 'delete_shipment'] ||
+    !isReadOnly
+
+- rule_id: deny-all-destructive-delete
+  effect: DENY
+  description: Hard guardrail blocking delete_shipment for all agents
+  principals: [kestrel-triage-agent, kestrel-refund-agent]
+  tool_names: [delete_shipment]
+  require_read_only: false
+  cel_uap_v2: >-
+    destination.agent_registry.mcp_server.tool.name == 'delete_shipment'
+    ||
+    destination.agent_registry.mcp_server.tool.annotations.destructive_hint
+  cel_mcp_alias: >-
+    mcp.toolName == 'delete_shipment'
+
+- rule_id: allow-triage-readonly-tools
+  effect: ALLOW
+  description: Allow triage agent read-only parcel and credit checks
+  principals: [kestrel-triage-agent]
+  tool_names: [lookup_parcel, check_delay_credit]
+  require_read_only: true
+  cel_uap_v2: >-
+    destination.is_registered == true &&
+    destination.agent_registry.mcp_server.tool.name in
+    ['lookup_parcel', 'check_delay_credit'] &&
+    destination.agent_registry.mcp_server.tool.annotations.read_only_hint
+    == true
+  cel_mcp_alias: >-
+    mcp.toolName in ['lookup_parcel', 'check_delay_credit'] &&
+    isReadOnly == true
+
+- rule_id: allow-refund-billing-tools
+  effect: ALLOW
+  description: Allow refund agent reads plus issue_delay_credit
+  principals: [kestrel-refund-agent]
+  tool_names: [lookup_parcel, check_delay_credit, issue_delay_credit]
+  require_read_only: false
+  cel_uap_v2: >-
+    destination.agent_registry.mcp_server.tool.name in
+    ['lookup_parcel', 'check_delay_credit', 'issue_delay_credit']
+  cel_mcp_alias: >-
+    mcp.toolName in
+    ['lookup_parcel', 'check_delay_credit', 'issue_delay_credit']

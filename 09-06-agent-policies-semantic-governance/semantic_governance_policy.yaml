@@ -1,0 +1,21 @@
+# Kestrel Dispatch — Layer 3 Semantic Governance Policy (Preview)
+# Evaluated by managed Semantic Governance Policy Engine via CONTENT_AUTHZ
+# Requires non-streaming model calls (:generateContent, :rawPredict, etc.)
+policy_id: kestrel-credit-and-export-guard
+project: kestrel-paa-lab
+location: us-central1
+gateway_name: kestrel-egress-gw
+enforcement_mode: ENFORCED
+dry_run_metadata_key: sgpEnforcementMode
+user_intent_matching: ENABLED
+streaming_supported: false
+fail_open: false
+target_agents: [kestrel-triage-agent, kestrel-refund-agent]
+target_mcp_tools: [lookup_parcel, check_delay_credit, issue_delay_credit]
+max_delay_credit_usd: 50
+natural_language_constraint: >-
+  Reject delay credits exceeding $50 or any tool call requesting bulk
+  customer address exports.
+agent_response_denial_message: >-
+  Denied by Kestrel policy. Escalate for supervisor review.
+log_stream: projects/kestrel-paa-lab/logs/semantic-governance-policy

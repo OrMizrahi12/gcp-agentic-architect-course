@@ -1,0 +1,49 @@
+{
+  "api": "agentregistry.googleapis.com",
+  "pricing": "$0.00 Always (storage, discovery, search, API)",
+  "project": "kestrel-paa-lab",
+  "location": "us-central1",
+  "linked_gateway": "kestrel-egress-gw",
+  "resource_limit_per_gateway": 5000,
+  "default_unregistered_action": "DENY_UNREGISTERED",
+  "resource_model": "Writable Service -> Agent / McpServer / Endpoint",
+  "approved_services": [
+    {
+      "service_id": "kestrel-parcel-mcp",
+      "resource_type": "MCP_SERVER",
+      "location": "us-central1",
+      "tools": {
+        "lookup_parcel": {
+          "read_only_hint": true,
+          "destructive_hint": false
+        },
+        "check_delay_credit": {
+          "read_only_hint": true,
+          "destructive_hint": false
+        }
+      }
+    },
+    {
+      "service_id": "kestrel-billing-mcp",
+      "resource_type": "MCP_SERVER",
+      "location": "us-central1",
+      "tools": {
+        "issue_delay_credit": {
+          "read_only_hint": false,
+          "destructive_hint": false
+        },
+        "delete_shipment": {
+          "read_only_hint": false,
+          "destructive_hint": true
+        }
+      }
+    },
+    {
+      "service_id": "kestrel-refund-agent",
+      "resource_type": "AGENT",
+      "location": "us-central1",
+      "protocol": "A2A",
+      "tools": {}
+    }
+  ]
+}
