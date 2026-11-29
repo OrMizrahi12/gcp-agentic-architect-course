@@ -1,0 +1,38 @@
+{
+  "dataStoreId": "kestrel-claims-layout",
+  "displayName": "Kestrel Damage Claims (Layout Parser)",
+  "location": "us",
+  "apiEndpoint": "us-discoveryengine.googleapis.com",
+  "industryVertical": "GENERIC",
+  "solutionTypes": [
+    "SOLUTION_TYPE_SEARCH"
+  ],
+  "contentConfig": "CONTENT_REQUIRED",
+  "documentProcessingConfig": {
+    "chunkingConfig": {
+      "layoutBasedChunkingConfig": {
+        "chunkSize": 500,
+        "includeAncestorHeadings": true
+      }
+    },
+    "defaultParsingConfig": {
+      "layoutParsingConfig": {
+        "enableTableAnnotation": true,
+        "enableImageAnnotation": true
+      }
+    },
+    "parsingConfigOverrides": {
+      "txt": {
+        "digitalParsingConfig": {}
+      }
+    }
+  },
+  "gcsImportSource": {
+    "inputUris": [
+      "gs://YOUR-BUCKET/kestrel-multimodal/*.pdf"
+    ],
+    "dataSchema": "content",
+    "maxFileSizeMb": 200,
+    "maxFilesPerImport": 100000
+  }
+}

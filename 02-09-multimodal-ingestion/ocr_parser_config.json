@@ -1,0 +1,32 @@
+{
+  "dataStoreId": "kestrel-prose-scans-ocr",
+  "displayName": "Kestrel Scanned Prose Archive (OCR Parser)",
+  "location": "us",
+  "apiEndpoint": "us-discoveryengine.googleapis.com",
+  "industryVertical": "GENERIC",
+  "solutionTypes": [
+    "SOLUTION_TYPE_SEARCH"
+  ],
+  "contentConfig": "CONTENT_REQUIRED",
+  "documentProcessingConfig": {
+    "defaultParsingConfig": {
+      "ocrParsingConfig": {
+        "useNativeText": true
+      }
+    },
+    "parsingConfigOverrides": {
+      "txt": {
+        "digitalParsingConfig": {}
+      }
+    }
+  },
+  "constraints": {
+    "supportedFormats": [
+      "pdf"
+    ],
+    "maxPagesPerPdf": 500,
+    "listCostPer1000PagesUsd": 1.5,
+    "freeMonthlyPages": 1000,
+    "extractsTablesOrImages": false
+  }
+}
