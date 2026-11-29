@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp(kestrel-tracker/*)",
+      "mcp(gcp-bigquery/*)"
+    ]
+  }
+}

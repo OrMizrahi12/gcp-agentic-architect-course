@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "kestrel-tracker": {
+      "command": "python3",
+      "args": ["./kestrel_local_mcp.py"],
+      "env": {
+        "KESTREL_ENV": "lab"
+      },
+      "disabledTools": ["purge_test_ledger"],
+      "tools": {
+        "lookup_parcel": {
+          "eager": true
+        }
+      },
+      "timeoutSeconds": 60
+    },
+    "gcp-bigquery": {
+      "serverUrl": "https://bigquery.googleapis.com/mcp",
+      "authProviderType": "google_credentials",
+      "enabledTools": [
+        "list_dataset_ids",
+        "get_dataset_info",
+        "list_table_ids",
+        "get_table_info",
+        "execute_sql_readonly"
+      ],
+      "timeoutSeconds": 120
+    }
+  }
+}
