@@ -1,0 +1,60 @@
+openapi: 3.0.0
+info:
+  title: Kestrel Couriers Parcel API
+  version: 1.0.0
+  description: >
+    Reference OpenAPI 3.0 schema for connecting CX Agent Studio to Kestrel's
+    internal parcel service when Private Network Access (PNA) or Service Agent
+    ID-token authentication is required.
+servers:
+  - url: 'https://parcel-api.kestrel-example.invalid/v1'
+paths:
+  /parcels/{trackingId}:
+    get:
+      summary: Look up parcel delivery status and order value by tracking ID.
+      operationId: getParcelStatus
+      parameters:
+        - name: trackingId
+          in: path
+          required: true
+          description: Kestrel Couriers tracking code (for example, KSL-1042).
+          schema:
+            type: string
+        - name: X-CES-Session-Id
+          in: header
+          required: true
+          description: Session identifier injected automatically by CX Agent Studio.
+          schema:
+            type: string
+          x-ces-session-context: $context.session_id
+      responses:
+        '200':
+          description: Parcel status record returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParcelStatus'
+        '404':
+          description: Tracking ID not found.
+components:
+  schemas:
+    ParcelStatus:
+      type: object
+      required:
+        - tracking_id
+        - status
+        - order_amount_usd
+      properties:
+        tracking_id:
+          type: string
+        status:
+          type: string
+        hub:
+          type: string
+        order_amount_usd:
+          type: number
+          format: float
+        refund_eligible:
+          type: boolean
+        note:
+          type: string
