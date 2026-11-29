@@ -1,0 +1,5 @@
+description = "Scan Kestrel tracking_service.py for high-value exception parcels (>= $100 USD)."
+prompt = """
+Inspect tracking_service.py and list every parcel currently in exception status with declared_value_usd >= 100.0.
+Report the tracking ID, last hub, declared value in USD, and whether supervisor approval is required.
+"""

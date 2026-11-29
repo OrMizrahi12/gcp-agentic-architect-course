@@ -1,0 +1,14 @@
+{
+  "name": "kestrel-legacy-ext",
+  "version": "0.9.0",
+  "description": "Legacy Gemini CLI extension for Kestrel parcel exception checks and tracker MCP.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "legacy-tracker": {
+      "command": "python3",
+      "args": [
+        "kestrel_local_mcp.py"
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "kestrel-toolkit",
+  "displayName": "Kestrel Couriers Toolkit",
+  "version": "1.0.0",
+  "description": "Bundles Kestrel Couriers SLA review skills, Python and refund rules, PreToolUse guard hooks, parcel MCP tools, and a read-only security auditor.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Delegate a read-only security and SLA audit of tracking_service.py to kestrel-security-auditor",
+    "Run the kestrel-parcel-review checklist against Kestrel's legacy tracking service",
+    "Look up parcel KSL-2088 with the bundled kestrel-tracker MCP server and evaluate SLA risk"
+  ],
+  "author": {
+    "name": "Kestrel Couriers Engineering",
+    "url": "https://example.com/kestrel-couriers"
+  },
+  "homepage": "https://example.com/kestrel-couriers/kestrel-toolkit",
+  "repository": "https://example.com/kestrel-couriers/kestrel-toolkit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "kestrel",
+    "parcel-tracking",
+    "sla",
+    "security-audit",
+    "guardrails"
+  ]
+}

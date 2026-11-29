@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "kestrel-tracker": {
+      "command": "python3",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/kestrel_local_mcp.py"
+      ],
+      "env": {
+        "KESTREL_ENV": "plugin"
+      },
+      "disabledTools": [
+        "purge_test_ledger"
+      ],
+      "tools": {
+        "lookup_parcel": {
+          "eager": true
+        }
+      },
+      "timeoutSeconds": 60
+    }
+  }
+}
