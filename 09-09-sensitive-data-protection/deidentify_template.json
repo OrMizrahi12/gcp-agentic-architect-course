@@ -1,0 +1,55 @@
+{
+  "templateId": "k-de",
+  "deidentifyTemplate": {
+    "displayName": "Kestrel Dispatch De-identify Template",
+    "description": "Mask cards, replace PII, tokenize recipient IDs.",
+    "deidentifyConfig": {
+      "infoTypeTransformations": {
+        "transformations": [
+          {
+            "infoTypes": [
+              {"name": "CREDIT_CARD_NUMBER"}
+            ],
+            "primitiveTransformation": {
+              "characterMaskConfig": {
+                "maskingCharacter": "*",
+                "numberToMask": 12,
+                "reverseOrder": false
+              }
+            }
+          },
+          {
+            "infoTypes": [
+              {"name": "US_SOCIAL_SECURITY_NUMBER"},
+              {"name": "EMAIL_ADDRESS"},
+              {"name": "PHONE_NUMBER"},
+              {"name": "KESTREL_INTERNAL_TOKEN"}
+            ],
+            "primitiveTransformation": {
+              "replaceWithInfoTypeConfig": {}
+            }
+          },
+          {
+            "infoTypes": [
+              {"name": "KESTREL_RECIPIENT_ID"}
+            ],
+            "primitiveTransformation": {
+              "cryptoDeterministicConfig": {
+                "cryptoKey": {
+                  "kmsWrapped": {
+                    "cryptoKeyName":
+      "projects/kestrel/locations/us-central1/keyRings/sdp/cryptoKeys/k1",
+                    "wrappedKey": "REPLACE_WITH_BASE64_KMS_WRAPPED_DEK"
+                  }
+                },
+                "surrogateInfoType": {
+                  "name": "KESTREL_RECIPIENT_TOKEN"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

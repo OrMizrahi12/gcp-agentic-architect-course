@@ -1,0 +1,46 @@
+{
+  "templateId": "k-in",
+  "inspectTemplate": {
+    "displayName": "Kestrel Dispatch Inspect Template",
+    "description": "Detect customer PII and internal Kestrel tokens.",
+    "inspectConfig": {
+      "infoTypes": [
+        {"name": "EMAIL_ADDRESS"},
+        {"name": "PHONE_NUMBER"},
+        {"name": "CREDIT_CARD_NUMBER"},
+        {"name": "US_SOCIAL_SECURITY_NUMBER"}
+      ],
+      "customInfoTypes": [
+        {
+          "infoType": {"name": "KESTREL_INTERNAL_TOKEN"},
+          "likelihood": "VERY_LIKELY",
+          "regex": {"pattern": "KST-[A-Z0-9]{8}"}
+        },
+        {
+          "infoType": {"name": "KESTREL_RECIPIENT_ID"},
+          "likelihood": "VERY_LIKELY",
+          "regex": {"pattern": "RCP-[0-9]{6}"}
+        }
+      ],
+      "minLikelihood": "LIKELY",
+      "includeQuote": false,
+      "ruleSet": [
+        {
+          "infoTypes": [{"name": "EMAIL_ADDRESS"}],
+          "rules": [
+            {
+              "exclusionRule": {
+                "matchingType": "MATCHING_TYPE_FULL_MATCH",
+                "dictionary": {
+                  "wordList": {
+                    "words": ["support@example.org"]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

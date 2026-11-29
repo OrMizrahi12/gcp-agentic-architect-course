@@ -1,0 +1,24 @@
+{
+  "filterConfig": {
+    "sdpSettings": {
+      "advancedConfig": {
+        "inspectTemplate":
+          "projects/kestrel/locations/us-central1/inspectTemplates/k-in",
+        "deidentifyTemplate":
+          "projects/kestrel/locations/us-central1/deidentifyTemplates/k-de"
+      }
+    },
+    "piAndJailbreakFilterSettings": {
+      "filterEnforcement": "ENABLED",
+      "confidenceLevel": "MEDIUM_AND_ABOVE"
+    },
+    "maliciousUriFilterSettings": {
+      "filterEnforcement": "ENABLED"
+    }
+  },
+  "templateMetadata": {
+    "enforcementType": "INSPECT_AND_BLOCK",
+    "logTemplateOperations": true,
+    "logSanitizeOperations": true
+  }
+}
