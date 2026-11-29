@@ -1,0 +1,14 @@
+# Managed Org Policy: Restrict allowed data sources for data connectors
+# Apply: gcloud org-policies set-policy org_policy_allowed_connectors.yaml
+# Scope: organizations/<ORG_ID>, folders/<ID>, or projects/<PROJECT_ID>
+name: projects/kestrel/policies/discoveryengine.managed.allowedDataSources
+spec:
+  rules:
+    - enforce: true
+      parameters:
+        allowedDataSources:
+          - gcs
+          - bigquery
+          - jira
+        enforcedProjects:
+          - projects/kestrel/

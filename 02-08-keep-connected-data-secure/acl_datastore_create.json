@@ -1,0 +1,12 @@
+{
+  "displayName": "Kestrel Ops ACL Store",
+  "industryVertical": "GENERIC",
+  "solutionTypes": ["SOLUTION_TYPE_SEARCH"],
+  "contentConfig": "CONTENT_REQUIRED",
+  "aclEnabled": true,
+  "documentProcessingConfig": {
+    "defaultParsingConfig": {
+      "digitalParsingConfig": {}
+    }
+  }
+}
