@@ -1,0 +1,43 @@
+{
+  "registry_version": "2026-11-26",
+  "project_id": "kestrel-paa-lab",
+  "region": "us-central1",
+  "trust_domain": "agents.global.org-904188271001.system.id.goog",
+  "agent_service": "aiplatform",
+  "agent_id": "kestrel-dispatch",
+  "pab_eligible_projects": [
+    "kestrel-paa-lab"
+  ],
+  "tools": {
+    "lookup_parcel": {
+      "auth_provider_id": "kestrel-parcels-3lo",
+      "oauth_client_id": "kestrel-parcels-3lo-client",
+      "rfc8707_audience": "kestrel-parcels-api",
+      "registered_scopes": [
+        "kestrel.parcels.read"
+      ],
+      "allowed_operations": [
+        "GET"
+      ],
+      "delegation_mode": "3LO_RFC8693",
+      "mcp_toolbox_auth_param": {
+        "parameter": "owner_email",
+        "claim": "email"
+      }
+    },
+    "query_shipping_bq": {
+      "auth_provider_id": "kestrel-bq-3lo",
+      "oauth_client_id": "kestrel-bq-3lo-client",
+      "rfc8707_audience": "bigquery.googleapis.com",
+      "registered_scopes": [
+        "bigquery.readonly"
+      ],
+      "allowed_operations": [
+        "SELECT"
+      ],
+      "delegation_mode": "3LO_RFC8693",
+      "rls_enforced_by": "SESSION_USER()",
+      "mcp_endpoint": "https://bigquery.googleapis.com/mcp"
+    }
+  }
+}
