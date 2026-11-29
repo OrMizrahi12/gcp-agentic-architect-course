@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kestrel-docs": {
+      "type": "http",
+      "url": "https://example.invalid/mcp"
+    }
+  }
+}
