@@ -1,0 +1,205 @@
+{
+  "workflow_name": "kestrel_employee_delay_refund",
+  "display_name": "Kestrel Employee Delay Refund Workflow",
+  "surface": "Gemini Enterprise Workflow Builder",
+  "exam_section": "1.1",
+  "docs_verified_date": "2026-11-26",
+  "canvas_views": [
+    "Conversational designer",
+    "Editor canvas",
+    "Preview",
+    "Runs"
+  ],
+  "conversational_designer_manual_only": [
+    "HITL approvals",
+    "Event triggers",
+    "Data filtering"
+  ],
+  "triggers": {
+    "manual": {
+      "type": "Manual trigger",
+      "launch_syntax": "@kestrel_employee_delay_refund",
+      "runs_visibility": "Agents -> Runs & chat",
+      "input_fields": [
+        {
+          "name": "claim_batch_id",
+          "required": true,
+          "type": "Short answer"
+        },
+        {
+          "name": "expedite_note",
+          "required": false,
+          "type": "Short answer"
+        }
+      ]
+    },
+    "schedule": {
+      "type": "Schedule trigger",
+      "frequency": "Daily",
+      "cron": "0 8 * * *",
+      "time_zone": "America/Los_Angeles",
+      "location_support": "Multi-region only (us or eu)",
+      "credential_validity_days": 14,
+      "max_latency_minutes": 5,
+      "runs_visibility": "Agents -> Runs (not Chats)",
+      "external_action_auto_pause": true
+    },
+    "event": {
+      "type": "Event trigger (App event)",
+      "connector": "Jira Cloud",
+      "event_name": "When issue is created",
+      "mechanism": "Polling (up to 10 min latency)",
+      "filter": "project = KSL AND labels = delay-claim",
+      "runs_visibility": "Agents -> Runs (not Chats)",
+      "auto_retry_on_error": false
+    }
+  },
+  "steps": [
+    {
+      "id": "step_fetch_claims",
+      "category": "Agent nodes",
+      "type": "Gemini Agent",
+      "model": "gemini-3.1-pro-preview",
+      "instructions": "Fetch open Kestrel delay claims for batch.",
+      "output_format": "JSON",
+      "output_schema_fields": ["claims"],
+      "connected_apps": [
+        {
+          "connector": "Jira Cloud",
+          "search_for_data": true,
+          "search_actions_granular": ["Search Jira"],
+          "deterministic_filter": "project = KSL AND status = Open",
+          "add_or_update_data": false
+        }
+      ]
+    },
+    {
+      "id": "step_filter_eligible",
+      "category": "Flow control",
+      "type": "Filter",
+      "input_list": "${step_fetch_claims.output.claims}",
+      "criteria": "delay_hours >= 24"
+    },
+    {
+      "id": "step_loop_claims",
+      "category": "Flow control",
+      "type": "Loop",
+      "iterate_over": "${step_filter_eligible.output}",
+      "item_var": "claim",
+      "nested_steps": [
+        {
+          "id": "step_carrier_mcp",
+          "category": "MCP servers",
+          "type": "MCP step (deterministic)",
+          "server": "kestrel-carrier-mcp",
+          "tool": "fetch_delay_proof",
+          "args": {
+            "tracking_id": "${claim.tracking_id}"
+          }
+        },
+        {
+          "id": "step_customs_agent",
+          "category": "Existing agents",
+          "type": "Existing agent step",
+          "agent_name": "kestrel_customs_policy_a2a",
+          "agent_protocols_supported": ["ADK", "A2A"],
+          "dynamic_latest_version": true,
+          "context_isolated": true,
+          "prompt": "Check duty hold for ${claim.tracking_id} proof.",
+          "explicit_inputs": [
+            "${claim.tracking_id}",
+            "${step_carrier_mcp.output.delay_code}",
+            "${claim.hs_code}"
+          ],
+          "clarifying_signals": ["input-required", "RequestInput"],
+          "oauth_rerun_required": true
+        },
+        {
+          "id": "step_amount_branch",
+          "category": "Flow control",
+          "type": "Condition",
+          "variable": "${claim.amount_usd}",
+          "operator": "less_than_or_equal",
+          "value": 50,
+          "branches": {
+            "auto_refund_branch": [
+              {
+                "id": "step_auto_credit",
+                "category": "Agent nodes",
+                "type": "Gemini Agent",
+                "connected_apps": [
+                  {
+                    "connector": "Jira Cloud",
+                    "search_for_data": true,
+                    "search_actions_granular": ["Search Jira"],
+                    "add_or_update_data": true,
+                    "requires_human_review_policy": true
+                  }
+                ]
+              }
+            ],
+            "manager_approval_branch": [
+              {
+                "id": "step_mgr_approval",
+                "category": "Human in the loop",
+                "type": "Approval",
+                "pause_status": "Needs Review",
+                "review_location": "Agents -> Runs",
+                "present_outputs": [
+                  "${claim.claim_id}",
+                  "${claim.amount_usd}",
+                  "${step_carrier_mcp.output}",
+                  "${step_customs_agent.output}"
+                ]
+              },
+              {
+                "id": "step_cost_center_info",
+                "category": "Human in the loop",
+                "type": "Request info",
+                "pause_status": "Needs Review",
+                "message": "Enter cost center for claim over $50.",
+                "questions": [
+                  {
+                    "prompt": "Department cost center code?",
+                    "input_type": "Short answer"
+                  }
+                ]
+              },
+              {
+                "id": "step_approved_credit",
+                "category": "Agent nodes",
+                "type": "Gemini Agent",
+                "requires_approval_step": "step_mgr_approval",
+                "connected_apps": [
+                  {
+                    "connector": "Jira Cloud",
+                    "search_for_data": true,
+                    "search_actions_granular": ["Search Jira"],
+                    "add_or_update_data": true,
+                    "requires_human_review_policy": true
+                  },
+                  {
+                    "connector": "Gmail",
+                    "search_for_data": true,
+                    "search_actions_granular": ["Search Emails"],
+                    "add_or_update_data": true,
+                    "requires_human_review_policy": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "limits_verified": {
+    "max_nodes_per_flow": 100,
+    "max_skills_per_node": 20,
+    "max_subagent_depth": 1,
+    "simultaneous_subagents": 1,
+    "max_mcp_servers_per_agent": 100,
+    "max_connectors_per_agent": 100,
+    "max_individual_share_accounts": 1500
+  }
+}
