@@ -1,0 +1,8 @@
+{
+  "policy_version": "2026-11",
+  "company": "Kestrel Couriers",
+  "high_value_exception_usd": 100.0,
+  "auto_refund_limit_usd": 50.0,
+  "require_supervisor_above_usd": 100.0,
+  "protected_fixture": true
+}

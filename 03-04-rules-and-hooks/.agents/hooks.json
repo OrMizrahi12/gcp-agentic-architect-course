@@ -1,0 +1,17 @@
+{
+  "kestrel-guard-hook": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .agents/hooks/guard_hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
