@@ -1,0 +1,67 @@
+{
+  "dataStoreId": "kestrel-sla-rates-us",
+  "displayName": "Kestrel SLA Rates (BigQuery Structured)",
+  "location": "us",
+  "apiEndpoint": "us-discoveryengine.googleapis.com",
+  "industryVertical": "GENERIC",
+  "solutionTypes": [
+    "SOLUTION_TYPE_SEARCH"
+  ],
+  "contentConfig": "NO_CONTENT",
+  "bigqueryImportSource": {
+    "projectId": "kestrel-paa-lab",
+    "datasetId": "kestrel_ops",
+    "tableId": "kestrel_sla_rates",
+    "dataSchema": "custom",
+    "reconciliationMode": "INCREMENTAL",
+    "idField": "sla_id"
+  },
+  "structSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "dynamic": "true",
+    "datetime_detection": true,
+    "properties": {
+      "sla_id": {
+        "type": "string",
+        "indexable": true,
+        "retrievable": true
+      },
+      "service_tier": {
+        "type": "string",
+        "keyPropertyMapping": "title",
+        "searchable": true,
+        "indexable": true,
+        "retrievable": true,
+        "dynamicFacetable": true
+      },
+      "region_code": {
+        "type": "string",
+        "keyPropertyMapping": "category",
+        "indexable": true,
+        "retrievable": true
+      },
+      "refund_cap_usd": {
+        "type": "number",
+        "indexable": true,
+        "retrievable": true
+      },
+      "delay_hours_threshold": {
+        "type": "integer",
+        "indexable": true,
+        "retrievable": true
+      },
+      "policy_summary": {
+        "type": "string",
+        "searchable": true,
+        "retrievable": true
+      },
+      "updated_at": {
+        "type": "datetime",
+        "keyPropertyMapping": "update_time",
+        "indexable": true,
+        "retrievable": true
+      }
+    }
+  }
+}

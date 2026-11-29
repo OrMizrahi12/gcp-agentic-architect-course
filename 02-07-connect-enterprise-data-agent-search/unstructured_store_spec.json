@@ -1,0 +1,33 @@
+{
+  "dataStoreId": "kestrel-sop-policies-us",
+  "displayName": "Kestrel SOP Policies (GCS Unstructured)",
+  "location": "us",
+  "apiEndpoint": "us-discoveryengine.googleapis.com",
+  "industryVertical": "GENERIC",
+  "solutionTypes": [
+    "SOLUTION_TYPE_SEARCH"
+  ],
+  "contentConfig": "CONTENT_REQUIRED",
+  "documentProcessingConfig": {
+    "chunkingConfig": {
+      "layoutBasedChunkingConfig": {
+        "chunkSize": 500,
+        "includeAncestorHeadings": true
+      }
+    },
+    "defaultParsingConfig": {
+      "layoutParsingConfig": {
+        "enableTableAnnotation": true,
+        "enableImageAnnotation": true
+      }
+    }
+  },
+  "gcsImportSource": {
+    "inputUris": [
+      "gs://kestrel-paa-lab-sops/policies/*.pdf"
+    ],
+    "dataSchema": "content",
+    "maxFileSizeMb": 200,
+    "maxFilesPerImport": 100000
+  }
+}

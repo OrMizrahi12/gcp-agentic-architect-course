@@ -1,0 +1,49 @@
+{
+  "engineId": "kestrel-support-blended-us",
+  "displayName": "Kestrel Support Blended Search App",
+  "location": "us",
+  "apiEndpoint": "us-discoveryengine.googleapis.com",
+  "solutionType": "SOLUTION_TYPE_SEARCH",
+  "industryVertical": "GENERIC",
+  "searchEngineConfig": {
+    "searchTier": "SEARCH_TIER_ENTERPRISE",
+    "searchAddOns": [
+      "SEARCH_ADD_ON_LLM"
+    ]
+  },
+  "dataStoreIds": [
+    "kestrel-sop-policies-us",
+    "kestrel-sla-rates-us",
+    "kestrel-jira-live-us"
+  ],
+  "attachedStores": [
+    {
+      "dataStoreId": "kestrel-sop-policies-us",
+      "kind": "unstructured",
+      "source": "Cloud Storage (PDFs)",
+      "mode": "ingestion",
+      "location": "us"
+    },
+    {
+      "dataStoreId": "kestrel-sla-rates-us",
+      "kind": "structured",
+      "source": "BigQuery (kestrel_sla_rates)",
+      "mode": "ingestion",
+      "location": "us"
+    },
+    {
+      "dataStoreId": "kestrel-jira-live-us",
+      "kind": "third_party_connector",
+      "source": "Jira Cloud (OAuth Auth Code)",
+      "mode": "federated",
+      "location": "us"
+    }
+  ],
+  "rejectedCandidateDemo": {
+    "dataStoreId": "kestrel-eu-customs-eu",
+    "kind": "unstructured",
+    "source": "Cloud Storage (EU Customs PDFs)",
+    "mode": "ingestion",
+    "location": "eu"
+  }
+}
