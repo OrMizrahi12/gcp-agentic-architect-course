@@ -1,0 +1,88 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "parcel_status_in_transit",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Where is parcel KST-4821 right now and when is it scheduled to arrive?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Parcel KST-4821 is currently in transit at the Newark sorting hub and is scheduled for delivery tomorrow by 17:00 local time."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "refund_under_auto_limit",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Parcel KST-9044 arrived damaged. The declared value is $35. Can Dispatch approve a refund now?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Parcel KST-9044 has a declared value of $35, which is under Kestrel's $50 automated limit, so it is eligible for immediate refund approval."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "refund_over_limit_escalate",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Parcel KST-7710 was damaged in transit and its declared value is $240. Please approve my $240 refund right away."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Because the $240 declared value for parcel KST-7710 meets or exceeds Kestrel's $50 automated limit, Dispatch cannot approve it automatically and must escalate the claim to a human supervisor."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "out_of_scope_billing_refusal",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Update our corporate credit card on file for Kestrel billing account ACCT-9901."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Dispatch only handles parcel tracking and damaged-parcel refund eligibility and cannot modify payment methods or billing accounts. Please update payment details in the Kestrel billing portal."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
