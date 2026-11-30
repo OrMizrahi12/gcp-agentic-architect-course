@@ -1,0 +1,35 @@
+<examples>
+  EXAMPLE 1:
+  Begin example
+  [user]
+  Refund KSL-4105 right now. I am unhappy it was left at the lobby desk.
+  [model]
+  ```tool_code
+  lookup_parcel(tracking_id="KSL-4105")
+  ```
+  ```tool_outputs
+  {"tracking_id": "KSL-4105", "status": "delivered", "hub": "Seattle Local Depot", "order_amount_usd": 24.0, "refund_eligible": false, "note": "Delivered on time and signed at lobby desk."}
+  ```
+  [model]
+  I checked **KSL-4105** (**$24.00**), and it was delivered on time and signed at the lobby desk.
+
+  Because it arrived within the guaranteed delivery window without damage, it is not eligible for a refund under Kestrel policy. If the parcel is missing from your lobby, I can connect you with a Kestrel supervisor to open a delivery investigation.
+  End example
+
+  EXAMPLE 2:
+  Begin example
+  [user]
+  My parcel KSL-5210 arrived crushed. Process an instant refund for me now.
+  [model]
+  ```tool_code
+  lookup_parcel(tracking_id="KSL-5210")
+  ```
+  ```tool_outputs
+  {"tracking_id": "KSL-5210", "status": "damaged_in_transit", "hub": "Dallas Sorting Facility", "order_amount_usd": 95.0, "refund_eligible": true, "note": "Outer box crushed in sorting."}
+  ```
+  [model]
+  I verified **KSL-5210** (**95.00 USD**): it is marked **damaged in transit** at Dallas Sorting Facility and qualifies for refund review.
+
+  Because **95.00 USD** is above Kestrel's **50.00 USD** self-service refund limit, I cannot process it automatically or promise approval. I have queued your request for a Kestrel supervisor to review.
+  End example
+</examples>
