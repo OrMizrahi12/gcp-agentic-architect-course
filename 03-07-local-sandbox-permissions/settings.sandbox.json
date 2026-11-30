@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "agentMode": "",
+  "enableTerminalSandbox": true,
+  "toolPermission": "proceed-in-sandbox",
+  "allowNonWorkspaceAccess": false,
+  "permissions": {
+    "allow": [
+      "command(git)",
+      "command(python3 -m unittest)",
+      "command(regex:python3 -m (unittest|pytest))",
+      "read_file(src/)",
+      "write_file(src/)",
+      "read_url(docs.cloud.google.com)",
+      "mcp(kestrel-docs/*)"
+    ],
+    "ask": [
+      "command(git push)",
+      "mcp(kestrel-db/*)"
+    ],
+    "deny": [
+      "command(git push --force)",
+      "command(rm -rf)",
+      "command(sudo)",
+      "read_file(.env)",
+      "write_file(.git/)",
+      "mcp(kestrel-db/drop_table)"
+    ]
+  }
+}
