@@ -1,0 +1,214 @@
+# Hardened GKE Sandbox (gVisor) manifest for isolated, non-interactive coding-agent execution.
+# Targets GKE Autopilot (gVisor enabled by default) or a GKE Standard cluster with a --sandbox=type=gvisor node pool.
+# Verified against Google Cloud GKE Sandbox & Autopilot security docs (2026-11-26).
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kestrel-sandboxes
+  labels:
+    app.kubernetes.io/part-of: kestrel-dispatch
+    # Enforce Kubernetes Restricted Pod Security Standards at namespace admission time.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kestrel-coding-agent
+  namespace: kestrel-sandboxes
+  # For Workload Identity Federation for GKE, bind an IAM principal to this ServiceAccount
+  # (or attach iam.gke.io/gcp-service-account) only when the task needs Google Cloud API access.
+automountServiceAccountToken: false
+---
+# 1. Default-deny ALL ingress and egress for sandboxed coding-agent Pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kestrel-sandbox-default-deny
+  namespace: kestrel-sandboxes
+spec:
+  podSelector:
+    matchLabels:
+      app: kestrel-agent-sandbox
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# 2. Scoped egress policy: permits DNS lookup and HTTPS (443) ONLY to public non-private IPs,
+#    explicitly denying RFC 1918 cluster/VPC ranges and the link-local metadata server (169.254.0.0/16).
+#    Delete this policy to make the sandbox 100% air-gapped.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kestrel-sandbox-scoped-egress
+  namespace: kestrel-sandboxes
+spec:
+  podSelector:
+    matchLabels:
+      app: kestrel-agent-sandbox
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+---
+# Self-contained Kestrel Couriers legacy tracking task so verification runs deterministically
+# inside the isolated gVisor Pod with zero external downloads.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kestrel-tracking-task
+  namespace: kestrel-sandboxes
+data:
+  run_agent_task.py: |
+    """Simulated non-interactive coding-agent validation task for Kestrel Dispatch."""
+    import os
+    import platform
+    import re
+    import socket
+    import sys
+
+    TRACKING_RE = re.compile(r"^KSL-[A-Z]{2}-[0-9]{6}$")
+
+    def validate(code: str) -> bool:
+        return bool(TRACKING_RE.match(code.strip()))
+
+    print("=== Kestrel GKE Sandbox Execution Proof ===")
+    print(f"Kernel seen inside Pod (uname -r): {platform.release()}")
+    print(f"UID / GID: {os.getuid()} / {os.getgid()}")
+
+    # Proof 1: Read-only root filesystem blocks writes outside /workspace and /tmp.
+    try:
+        with open("/etc/kestrel-escape-test", "w", encoding="utf-8") as fh:
+            fh.write("should-fail")
+        print("ROOTFS CHECK: UNEXPECTED WRITE SUCCEEDED")
+        sys.exit(1)
+    except OSError as exc:
+        print(f"ROOTFS CHECK: PASS (write to /etc blocked: {exc.strerror})")
+
+    # Proof 2: Compute Engine metadata server (169.254.169.254) is unreachable.
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.settimeout(1.5)
+    try:
+        sock.connect(("169.254.169.254", 80))
+        print("METADATA CHECK: UNEXPECTED CONNECTION SUCCEEDED")
+        sys.exit(1)
+    except OSError as exc:
+        print(f"METADATA CHECK: PASS (169.254.169.254 blocked: {type(exc).__name__})")
+    finally:
+        sock.close()
+
+    # Proof 3: Real Kestrel Dispatch validation tests execute cleanly in writable /workspace.
+    test_cases = [
+        ("KSL-NY-402918", True),
+        ("KSL-LA-001204", True),
+        ("KSL-99-123456", False),
+        ("DROP TABLE parcels;", False),
+    ]
+    for code, expected in test_cases:
+        actual = validate(code)
+        assert actual is expected, f"Mismatch on {code}: {actual} != {expected}"
+
+    report_path = "/workspace/audit-report.txt"
+    with open(report_path, "w", encoding="utf-8") as fh:
+        fh.write("kestrel-tracking-tests: 4/4 PASSED inside gVisor sandbox\n")
+
+    print("KESTREL TASK: 4/4 tracking validation tests PASSED")
+    print(f"ARTIFACT WRITTEN: {report_path}")
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kestrel-agent-sandbox
+  namespace: kestrel-sandboxes
+  labels:
+    app: kestrel-agent-sandbox
+    workload: coding-agent
+spec:
+  serviceAccountName: kestrel-coding-agent
+  automountServiceAccountToken: false
+  # Request GKE Sandbox userspace kernel (gVisor) isolation from the node host kernel.
+  runtimeClassName: gvisor
+  nodeSelector:
+    sandbox.gke.io/runtime: gvisor
+  tolerations:
+    - key: "sandbox.gke.io/runtime"
+      operator: "Equal"
+      value: "gvisor"
+      effect: "NoSchedule"
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    # Required by Kubernetes Restricted Pod Security Admission; gVisor enforces its own kernel boundary.
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: coding-agent-runner
+      image: python:3.12-slim
+      command:
+        - /bin/sh
+        - -ec
+        - |
+          python3 /task/run_agent_task.py
+          echo "Sandbox ready for inspection (sleeping 300s before exit)..."
+          sleep 300
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      # Satisfies GKE Autopilot general-purpose 1:1..1:6.5 CPU:memory ratio and caps blast radius.
+      resources:
+        requests:
+          cpu: "500m"
+          memory: "1Gi"
+          ephemeral-storage: "1Gi"
+        limits:
+          cpu: "1000m"
+          memory: "2Gi"
+          ephemeral-storage: "2Gi"
+      volumeMounts:
+        - name: task-script
+          mountPath: /task
+          readOnly: true
+        - name: workspace
+          mountPath: /workspace
+        - name: tmp-dir
+          mountPath: /tmp
+  volumes:
+    - name: task-script
+      configMap:
+        name: kestrel-tracking-task
+        defaultMode: 0444
+    - name: workspace
+      emptyDir:
+        sizeLimit: 256Mi
+    - name: tmp-dir
+      emptyDir:
+        sizeLimit: 256Mi

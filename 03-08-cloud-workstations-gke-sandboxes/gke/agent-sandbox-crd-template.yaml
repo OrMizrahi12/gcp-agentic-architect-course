@@ -1,0 +1,64 @@
+# Optional Kubernetes SIG Apps Agent Sandbox (v1.0.6) CRD template + warm pool for GKE.
+# Provides sub-second sandbox claims via SandboxWarmPool and managed default-deny NetworkPolicy.
+# Verified against Google Cloud "Isolate AI code execution with Agent Sandbox on GKE" (2026-11-26).
+#
+# Prerequisites:
+#   kubectl apply -f https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.6/sandbox-with-extensions.yaml
+#   kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/agent-sandbox/v1.0.6/examples/policy/vap/secure-sandbox-policy.yaml
+#   kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/agent-sandbox/v1.0.6/examples/policy/vap/secure-sandbox-binding.yaml
+---
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: kestrel-python-sandbox-template
+  namespace: kestrel-sandboxes
+spec:
+  podTemplate:
+    metadata:
+      labels:
+        sandbox: kestrel-coding-agent
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      nodeSelector:
+        sandbox.gke.io/runtime: gvisor
+      tolerations:
+        - key: "sandbox.gke.io/runtime"
+          value: "gvisor"
+          effect: "NoSchedule"
+      containers:
+        - name: python-runtime
+          image: registry.k8s.io/agent-sandbox/python-runtime-sandbox:v0.1.0
+          ports:
+            - containerPort: 8888
+          readinessProbe:
+            httpGet:
+              path: "/"
+              port: 8888
+            initialDelaySeconds: 0
+            periodSeconds: 1
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      restartPolicy: OnFailure
+---
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxWarmPool
+metadata:
+  name: kestrel-python-warmpool
+  namespace: kestrel-sandboxes
+spec:
+  replicas: 1
+  sandboxTemplateRef:
+    name: kestrel-python-sandbox-template

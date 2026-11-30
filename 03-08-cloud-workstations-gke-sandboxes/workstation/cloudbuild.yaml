@@ -1,0 +1,13 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - CODE_OSS_BASE=${_REGION}-docker.pkg.dev/cloud-workstations-images/predefined/code-oss:latest
+      - -t
+      - ${_IMAGE_URI}
+      - .
+images:
+  - ${_IMAGE_URI}
+options:
+  logging: CLOUD_LOGGING_ONLY
